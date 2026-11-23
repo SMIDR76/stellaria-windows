@@ -54,6 +54,26 @@ public sealed class SetupTests
     }
 
     [Fact]
+    public void Merging_drops_the_zebar_starter_bar_and_the_old_caelestia_pack()
+    {
+        const string existing = """
+            {"startupConfigs":[{"pack":"glzr-io.starter","widget":"with-glazewm","preset":"default"},{"pack":"Caelestia","widget":"bar","preset":"default"},{"pack":"mine","widget":"clock","preset":"default"}]}
+            """;
+
+        var startup = JsonNode.Parse(ZebarSettings.Merge(existing, s_widgets))!["startupConfigs"]!.AsArray();
+
+        Assert.Equal(["mine", "stellaria", "stellaria"], startup.Select(entry => entry!["pack"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public void Unmerging_leaves_the_zebar_starter_bar_alone()
+    {
+        var startup = JsonNode.Parse(ZebarSettings.Unmerge("""{"startupConfigs":[{"pack":"glzr-io.starter","widget":"vanilla","preset":"default"},{"pack":"caelestia","widget":"bar","preset":"default"}]}"""))!["startupConfigs"]!.AsArray();
+
+        Assert.Equal("glzr-io.starter", Assert.Single(startup)!["pack"]!.GetValue<string>());
+    }
+
+    [Fact]
     public void Merging_accepts_a_missing_or_bom_prefixed_file()
     {
         Assert.Equal(2, JsonNode.Parse(ZebarSettings.Merge(null, s_widgets))!["startupConfigs"]!.AsArray().Count);

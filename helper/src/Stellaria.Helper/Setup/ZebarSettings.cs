@@ -12,6 +12,8 @@ internal static class ZebarSettings
     public const string BackupSuffix = ".stellaria-backup";
 
     private static readonly JsonWriterOptions s_writer = new() { Indented = true };
+    private static readonly string[] s_ownPacks = [PackName, "caelestia"];
+    private static readonly string[] s_replacedPacks = [.. s_ownPacks, "glzr-io.starter"];
 
     public static string DefaultPath() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".glzr", "zebar", "settings.json");
@@ -36,7 +38,7 @@ internal static class ZebarSettings
     {
         var root = Parse(existing);
         var startup = new JsonArray();
-        foreach (var entry in Others(root))
+        foreach (var entry in Others(root, s_replacedPacks))
         {
             startup.Add(entry);
         }
@@ -54,7 +56,7 @@ internal static class ZebarSettings
     {
         var root = Parse(existing);
         var startup = new JsonArray();
-        foreach (var entry in Others(root))
+        foreach (var entry in Others(root, s_ownPacks))
         {
             startup.Add(entry);
         }
@@ -88,7 +90,7 @@ internal static class ZebarSettings
         return JsonNode.Parse(text.TrimStart('﻿')) as JsonObject ?? throw new InvalidDataException("Zebar's settings.json is not a JSON object.");
     }
 
-    private static List<JsonNode> Others(JsonObject root)
+    private static List<JsonNode> Others(JsonObject root, string[] packs)
     {
         if (root["startupConfigs"] is not JsonArray current)
         {
@@ -96,7 +98,7 @@ internal static class ZebarSettings
         }
 
         return current
-            .Where(entry => entry is not JsonObject item || item["pack"]?.GetValue<string>() != PackName)
+            .Where(entry => entry is not JsonObject item || !packs.Contains(item["pack"]?.GetValue<string>(), StringComparer.OrdinalIgnoreCase))
             .Select(entry => entry!.DeepClone())
             .ToList();
     }
