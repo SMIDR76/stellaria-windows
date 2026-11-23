@@ -12,6 +12,27 @@
 Every file also gets a build provenance attestation, verifiable with
 `gh attestation verify <file> -R SMIDR76/stellaria-windows`.
 
+## Before tagging
+
+A version is tagged only when its checklist, `docs/qa/vX.Y.Z.md` (copied from [qa/template.md](qa/template.md)), is
+fully ticked. Three tools back it:
+
+- **Sandbox test.** `scripts\sandbox-test.ps1` installs the newest setup in `artifacts\` inside Windows Sandbox, twice:
+  on a clean Windows, then over the latest public release. In each run it checks the versions, the running processes,
+  one Stellaria bar per screen, a hidden Windows taskbar, the three logon tasks, a single install folder and, after an
+  upgrade, that the theme settings are still there. Results, screenshots, window lists and setup logs go to
+  `artifacts\sandbox\`. Windows Sandbox must be turned on once in Windows Features. Run the script from a normal
+  terminal, not from a packaged app (see [Testing an installer](#testing-an-installer)). `-Mode Fresh` or
+  `-Mode Upgrade` runs one of the two, `-Previous` picks the older setup, and `-KeepOpen` leaves the sandbox open.
+- **Betas.** A tag with a suffix, such as `v1.3.0-beta.1`, is published as a pre-release, with no `update.json`. The
+  app never offers it, and testers install it by hand. When the final version comes out, the app offers it to them
+  like to everyone else.
+- **Diagnostic report.** In the Stellaria app, **Copy a report** (on the Installation page, in Help > Troubleshooting
+  and in the command palette) puts the Windows version, the screens, the components, the logon tasks, how many Windows
+  taskbars are visible, other Zebar widgets, the desktop tools found (ExplorerPatcher, StartAllBack, Windhawk, YASB,
+  Seelen UI and others) and the helper log on the clipboard, with the user folder replaced by `%USERPROFILE%`. Ask
+  for it in every bug report.
+
 ## Steps
 
 1. Set the version in `helper/Directory.Build.props`, `pack/zpack.json`, `package.json`, `launcher/Cargo.toml` and

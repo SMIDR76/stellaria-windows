@@ -84,7 +84,7 @@ const strings = {
     restoreTaskbar: 'Rétablir la barre des tâches Windows', restoreTaskbarText: 'Arrête le thème et rétablit la barre des tâches de Windows.', restore: 'Rétablir',
     repairText: 'Réinstalle les widgets et le démarrage automatique sans modifier vos paramètres.',
     logs: 'Journal du service', logsText: 'Les dernières lignes, utiles pour comprendre un problème.', noLog: 'Aucun journal pour le moment.',
-    copyReport: 'Copier un rapport', reportText: 'Versions, état des composants et journal, à coller dans un signalement de bogue.', reportCopied: 'Rapport copié dans le Presse-papiers',
+    copyReport: 'Copier un rapport', reportText: 'Windows, écrans, versions, outils de bureau détectés et journal, à coller dans un signalement de bogue.', reportCopied: 'Rapport copié dans le Presse-papiers',
     back: 'Retour', copyLink: 'Copier le lien', linkCopied: 'Lien copié', author: 'Auteur', tags: 'Mots-clés', licence: 'Licence',
     previewDark: 'Sombre', previewLight: 'Clair', previewTitle: 'Aperçu', transparency: 'Transparence acrylique',
     dynamicPreview: "Ce préréglage reprend les couleurs de votre fond d'écran : l'aperçu montre vos couleurs actuelles.",
@@ -183,7 +183,7 @@ const strings = {
     restoreTaskbar: 'Bring back the Windows taskbar', restoreTaskbarText: 'Stops the theme and gives Windows its taskbar back.', restore: 'Restore',
     repairText: 'Reinstalls the widgets and start-up without touching your settings.',
     logs: 'Service log', logsText: 'The latest lines, to understand a problem.', noLog: 'No log yet.',
-    copyReport: 'Copy a report', reportText: 'Versions, component state and log, to paste into a bug report.', reportCopied: 'Report copied to the clipboard',
+    copyReport: 'Copy a report', reportText: 'Windows, screens, versions, desktop tools found and log, to paste into a bug report.', reportCopied: 'Report copied to the clipboard',
     back: 'Back', copyLink: 'Copy link', linkCopied: 'Link copied', author: 'Author', tags: 'Tags', licence: 'Licence',
     previewDark: 'Dark', previewLight: 'Light', previewTitle: 'Preview', transparency: 'Acrylic transparency',
     dynamicPreview: 'This preset takes its colours from your wallpaper: the preview shows your current colours.',
@@ -1436,6 +1436,7 @@ function installHero(install) {
   if (kind === 'stopped') actions.push(button(t('start'), state.busy === 'start' ? 'progress_activity' : 'play_circle', () => runHelper('start', t('started')), { variant: 'filled', disabled: busy }));
   if (kind === 'ready' || kind === 'stopped') actions.push(button(t('repair'), setupIcon, installStellaria, { disabled: busy }));
   if (install?.registered || install?.tasks.some(Boolean)) actions.push(button(t('removeStartup'), state.busy === 'uninstall' ? 'progress_activity' : 'remove_circle', confirmRemove, { variant: 'text', disabled: busy }));
+  actions.push(button(t('copyReport'), 'bug_report', copyReport, { variant: 'text' }));
   return element('section', { class: 'hero launcher-hero' }, [
     element('div', { class: 'hero-ornament' }, shape(5, 0.16)),
     element('div', { class: 'hero-mark' }, [shape(9, 0.07), icon(kind === 'ready' || kind === 'stopped' ? 'download_done' : 'install_desktop')]),
@@ -1762,18 +1763,19 @@ async function loadLog() {
   }
 }
 
-function report() {
+async function copyReport() {
+  const [diagnostics] = await Promise.allSettled([invoke('diagnostic_report'), loadLog(), refreshInstall()]);
   const install = state.install;
   const lines = [
-    `Stellaria ${install?.pack.version ?? '?'} · helper ${install?.helper.version ?? '?'} · app ${install?.launcher.version ?? '?'} · Zebar ${install?.zebar.version ?? (install?.zebar.present ? '?' : 'missing')}`,
-    `Windows: ${navigator.userAgent}`,
-    `Registered: ${install?.registered} · tasks: ${(install?.tasks ?? []).map(Number).join('')} · zebar running: ${install?.zebarRunning} · helper running: ${install?.helperRunning}`,
-    `Widgets: ${(install?.widgets ?? []).join(', ')}`,
-    `Preset: ${state.catalog?.active ?? 'none'} · catalogue ${state.catalog?.version ?? '?'} (${state.catalog?.source ?? '?'})`,
+    diagnostics.status === 'fulfilled'
+      ? diagnostics.value.trimEnd()
+      : `Stellaria ${install?.pack.version ?? '?'} · helper ${install?.helper.version ?? '?'} · app ${install?.launcher.version ?? '?'} · Zebar ${install?.zebar.version ?? (install?.zebar.present ? '?' : 'missing')}`,
+    `- Widgets: ${(install?.widgets ?? []).join(', ')}`,
+    `- Preset: ${state.catalog?.active ?? 'none'} · catalogue ${state.catalog?.version ?? '?'} (${state.catalog?.source ?? '?'})`,
     '',
     ...(state.log ?? []),
   ];
-  return lines.join('\n');
+  copyText(lines.join('\n'), t('reportCopied'));
 }
 
 function troubleTab() {
@@ -1794,10 +1796,7 @@ function troubleTab() {
       element('div', { class: 'row' }, [
         icon('bug_report', 'tonal-icon'),
         element('div', { class: 'row-text' }, [element('span', { class: 'row-title', text: t('copyReport') }), element('span', { class: 'row-subtitle', text: t('reportText') })]),
-        button(t('copyReport'), 'content_copy', async () => {
-          await Promise.allSettled([loadLog(), refreshInstall()]);
-          copyText(report(), t('reportCopied'));
-        }, { variant: 'filled' }),
+        button(t('copyReport'), 'content_copy', copyReport, { variant: 'filled' }),
       ]),
     ]),
     element('section', { class: 'section' }, [
@@ -2714,10 +2713,7 @@ const palette = {
         state.helpTab = 'shortcuts';
         showPage('help');
       }],
-      ['bug_report', t('copyReport'), async () => {
-        await Promise.allSettled([loadLog(), refreshInstall()]);
-        copyText(report(), t('reportCopied'));
-      }],
+      ['bug_report', t('copyReport'), copyReport],
     ].map(([symbol, label, run]) => ({ group: t('groupActions'), symbol, label, run }));
     const pageEntries = pages.map(([id, symbol]) => ({ group: t('groupPages'), symbol, label: t(id), run: () => showPage(id) }));
     const presetEntries = presets().map(item => ({ group: t('groupPresets'), symbol: 'palette', label: local(item.name), detail: local(item.summary), run: () => openPreset(item.id) }));

@@ -78,9 +78,10 @@ fn installed_version() -> String {
 }
 
 fn newer(candidate: &str, current: &str) -> bool {
-    let current = current.split(['-', '+']).next().unwrap_or(current);
-    match (release_version(candidate), release_version(current)) {
-        (Some(candidate), Some(current)) => candidate > current,
+    let base = current.split(['-', '+']).next().unwrap_or(current);
+    let prerelease = current[base.len()..].starts_with('-');
+    match (release_version(candidate), release_version(base)) {
+        (Some(candidate), Some(base)) => candidate > base || (prerelease && candidate == base),
         _ => false,
     }
 }
@@ -270,5 +271,8 @@ mod tests {
         assert!(!newer("1.0.0", "1.0.1"));
         assert!(newer("1.0.1", "1.0.0-dev.3"));
         assert!(!newer("1.0.1-beta", "1.0.0"));
+        assert!(newer("1.3.0", "1.3.0-beta.1"));
+        assert!(!newer("1.2.0", "1.3.0-beta.1"));
+        assert!(!newer("1.3.0", "1.3.0+build.4"));
     }
 }

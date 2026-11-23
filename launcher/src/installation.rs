@@ -45,7 +45,7 @@ fn pack_directory() -> PathBuf {
     environment("USERPROFILE").join(".glzr").join("zebar").join(PACK_NAME)
 }
 
-fn zebar_settings() -> PathBuf {
+pub fn zebar_settings() -> PathBuf {
     environment("USERPROFILE").join(".glzr").join("zebar").join("settings.json")
 }
 
@@ -167,7 +167,7 @@ fn task_exists(name: &str) -> bool {
         .is_ok_and(|output| output.status.success())
 }
 
-fn running_processes() -> Vec<String> {
+pub fn running_processes() -> Vec<String> {
     let mut names = Vec::new();
     unsafe {
         let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);

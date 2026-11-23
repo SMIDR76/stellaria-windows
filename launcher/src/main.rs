@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod diagnostics;
 mod foreground;
 mod installation;
 mod tray;
@@ -104,6 +105,11 @@ fn open_external(url: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn diagnostic_report() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(diagnostics::report).await.map_err(|error| error.to_string())
+}
+
+#[tauri::command]
 fn initial_link() -> Option<String> {
     std::env::args().find(|argument| argument.starts_with(LINK_PREFIX))
 }
@@ -161,6 +167,7 @@ fn main() {
             open_external,
             initial_link,
             log_tail,
+            diagnostic_report,
             wallpaper,
             tray::tray_labels,
             update::check_update,

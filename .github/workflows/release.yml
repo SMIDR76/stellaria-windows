@@ -156,6 +156,8 @@ jobs:
         run: |
           signed=""
           if [ "$SIGNED" = "true" ]; then signed="--signed"; fi
+          prerelease=""
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
           python3 source/scripts/release-notes.py --tag "$TAG" --repo "$GITHUB_REPOSITORY" $signed             --setup "release/StellariaSetup-${TAG#v}.exe" --archive "release/Stellaria-${TAG#v}-portable.zip" --output notes.md
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --notes-file notes.md --title "Stellaria ${TAG#v}" release/*
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft $prerelease --verify-tag --notes-file notes.md --title "Stellaria ${TAG#v}" release/*
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
