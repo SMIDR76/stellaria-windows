@@ -26,6 +26,9 @@ a line that cannot be tested says why.
 - [ ] With a taskbar tool running (ExplorerPatcher, StartAllBack or Windhawk), or a note saying none was available:
       no second bar, and the taskbar comes back after Stellaria stops.
 - [ ] Explorer restarted (`taskkill /F /IM explorer.exe` then `explorer.exe`): the Windows taskbar is hidden again.
+- [ ] The launcher opened and closed with the Windows key, Escape and a click outside, and several presses in a row:
+      one window, never left on screen.
+- [ ] "Unblock the display" from the app and from the tray menu: the bar comes back and every setting is kept.
 - [ ] A laptop on battery, or a note saying none was available.
 - [ ] The app's language and the theme's language match after the update, in French and in English.
 

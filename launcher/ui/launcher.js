@@ -81,6 +81,7 @@ const strings = {
     help: 'Aide', preset: 'Préréglage', shortcutsTab: 'Raccourcis', troubleTab: 'Dépannage',
     shortcutsSearch: 'Rechercher un raccourci', globalShortcuts: 'Raccourcis globaux', prefixes: 'Préfixes du lanceur',
     shortcutsHint: 'Win+Alt+K affiche cette aide partout. Un appui sur la touche Windows seule ouvre le lanceur.', noShortcut: 'Aucun raccourci ne correspond à votre recherche.',
+    unblock: "Débloquer l'affichage", unblockText: "Relance la barre et les panneaux s'ils restent bloqués à l'écran. Vos réglages sont conservés.", unblocked: "Affichage relancé",
     restoreTaskbar: 'Rétablir la barre des tâches Windows', restoreTaskbarText: 'Arrête le thème et rétablit la barre des tâches de Windows.', restore: 'Rétablir',
     repairText: 'Réinstalle les widgets et le démarrage automatique sans modifier vos paramètres.',
     logs: 'Journal du service', logsText: 'Les dernières lignes, utiles pour comprendre un problème.', noLog: 'Aucun journal pour le moment.',
@@ -180,6 +181,7 @@ const strings = {
     help: 'Help', preset: 'Preset', shortcutsTab: 'Shortcuts', troubleTab: 'Troubleshooting',
     shortcutsSearch: 'Search shortcuts', globalShortcuts: 'Global shortcuts', prefixes: 'Launcher prefixes',
     shortcutsHint: 'Win+Alt+K shows this help anywhere. A single press of Win opens the launcher.', noShortcut: 'No shortcut matches.',
+    unblock: "Unblock the display", unblockText: "Restarts the bar and the panels if they stay stuck on screen. Your settings are kept.", unblocked: "Display restarted",
     restoreTaskbar: 'Bring back the Windows taskbar', restoreTaskbarText: 'Stops the theme and gives Windows its taskbar back.', restore: 'Restore',
     repairText: 'Reinstalls the widgets and start-up without touching your settings.',
     logs: 'Service log', logsText: 'The latest lines, to understand a problem.', noLog: 'No log yet.',
@@ -1040,6 +1042,10 @@ async function runHelper(verb, success) {
   }
 }
 
+function unblockDisplay() {
+  if (!state.busy) runHelper('unblock', t('unblocked'));
+}
+
 function errorText(error) {
   if (error === 'helper-missing') return t('helperMissing');
   if (error === 'winget-missing') return t('wingetMissing');
@@ -1436,6 +1442,7 @@ function installHero(install) {
   if (kind === 'stopped') actions.push(button(t('start'), state.busy === 'start' ? 'progress_activity' : 'play_circle', () => runHelper('start', t('started')), { variant: 'filled', disabled: busy }));
   if (kind === 'ready' || kind === 'stopped') actions.push(button(t('repair'), setupIcon, installStellaria, { disabled: busy }));
   if (install?.registered || install?.tasks.some(Boolean)) actions.push(button(t('removeStartup'), state.busy === 'uninstall' ? 'progress_activity' : 'remove_circle', confirmRemove, { variant: 'text', disabled: busy }));
+  if (install?.zebarRunning && install.helper.present) actions.push(button(t('unblock'), state.busy === 'unblock' ? 'progress_activity' : 'restart_alt', unblockDisplay, { variant: 'text', disabled: busy }));
   actions.push(button(t('copyReport'), 'bug_report', copyReport, { variant: 'text' }));
   return element('section', { class: 'hero launcher-hero' }, [
     element('div', { class: 'hero-ornament' }, shape(5, 0.16)),
@@ -1783,6 +1790,11 @@ function troubleTab() {
   const busy = Boolean(state.busy);
   return [
     element('section', { class: 'section' }, [
+      element('div', { class: 'row' }, [
+        icon('restart_alt', 'tonal-icon'),
+        element('div', { class: 'row-text' }, [element('span', { class: 'row-title', text: t('unblock') }), element('span', { class: 'row-subtitle', text: t('unblockText') })]),
+        button(t('unblock'), state.busy === 'unblock' ? 'progress_activity' : 'restart_alt', unblockDisplay, { variant: 'filled', disabled: busy }),
+      ]),
       element('div', { class: 'row' }, [
         icon('dock_to_bottom', 'tonal-icon'),
         element('div', { class: 'row-text' }, [element('span', { class: 'row-title', text: t('restoreTaskbar') }), element('span', { class: 'row-subtitle', text: t('restoreTaskbarText') })]),
@@ -2701,6 +2713,7 @@ const palette = {
     const text = query.trim().toLowerCase();
     const actions = [
       ['play_circle', t('start'), () => runHelper('start', t('started'))],
+      ['restart_alt', t('unblock'), unblockDisplay],
       ['stop_circle', t('stop'), () => runHelper('restore-shell', t('stoppedDone'))],
       ['build', t('repair'), () => showPage('install')],
       ['system_update', t('checkUpdates'), () => {
@@ -2860,7 +2873,7 @@ const onboarding = {
 function syncTray() {
   const update = ['available', 'downloading', 'ready'].includes(state.update.status) ? t('trayUpdate', state.update.info.version) : null;
   invoke('tray_labels', {
-    labels: { open: t('trayOpen'), start: t('trayStart'), stop: t('trayStop'), quit: t('trayQuit'), tooltip: update ? `Stellaria · ${update}` : 'Stellaria', update },
+    labels: { open: t('trayOpen'), start: t('trayStart'), stop: t('trayStop'), unblock: t('unblock'), quit: t('trayQuit'), tooltip: update ? `Stellaria · ${update}` : 'Stellaria', update },
   }).catch(() => {});
 }
 

@@ -18,7 +18,7 @@ use winreg::enums::HKEY_CURRENT_USER;
 use winreg::RegKey;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-const HELPER_VERBS: [&str; 5] = ["start", "restore-shell", "install", "uninstall", "shutdown"];
+const HELPER_VERBS: [&str; 6] = ["start", "restore-shell", "install", "uninstall", "shutdown", "unblock"];
 const LINK_PREFIX: &str = "stellaria://";
 const SETTINGS_LINKS: [&str; 1] = ["ms-settings:appsfeatures"];
 const LOG_BYTES: u64 = 96 * 1024;

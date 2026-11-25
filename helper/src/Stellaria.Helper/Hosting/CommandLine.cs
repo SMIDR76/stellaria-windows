@@ -9,7 +9,7 @@ internal sealed record CommandLine(
     string? Zebar = null,
     string? Switcher = null)
 {
-    public static readonly string[] SetupVerbs = ["install", "uninstall", "shutdown", "start"];
+    public static readonly string[] SetupVerbs = ["install", "uninstall", "shutdown", "start", "unblock"];
 
     public static CommandLine Parse(IReadOnlyList<string> arguments)
     {

@@ -50,6 +50,7 @@ internal sealed class Log : IDisposable
             {
                 RotateIfNeeded();
                 _writer ??= OpenWriter();
+                _writer.BaseStream.Seek(0, SeekOrigin.End);
                 _writer.WriteLine(line);
             }
             catch (IOException)

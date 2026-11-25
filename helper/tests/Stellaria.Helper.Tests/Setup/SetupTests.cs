@@ -16,6 +16,7 @@ public sealed class SetupTests
     [InlineData("--uninstall", "uninstall")]
     [InlineData("--shutdown", "shutdown")]
     [InlineData("--start", "start")]
+    [InlineData("--unblock", "unblock")]
     public void Setup_verbs_are_recognised(string argument, string verb)
     {
         Assert.Equal(verb, CommandLine.Parse([argument]).Setup);

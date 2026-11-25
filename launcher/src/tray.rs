@@ -12,6 +12,7 @@ pub struct TrayLabels {
     open: String,
     start: String,
     stop: String,
+    unblock: String,
     quit: String,
     tooltip: String,
     update: Option<String>,
@@ -43,6 +44,7 @@ fn menu<R: Runtime>(app: &AppHandle<R>, labels: &TrayLabels) -> tauri::Result<Me
     menu.append(&MenuItem::with_id(app, "open", clean(&labels.open), true, None::<&str>)?)?;
     menu.append(&MenuItem::with_id(app, "start", clean(&labels.start), true, None::<&str>)?)?;
     menu.append(&MenuItem::with_id(app, "stop", clean(&labels.stop), true, None::<&str>)?)?;
+    menu.append(&MenuItem::with_id(app, "unblock", clean(&labels.unblock), true, None::<&str>)?)?;
     menu.append(&PredefinedMenuItem::separator(app)?)?;
     menu.append(&MenuItem::with_id(app, "quit", clean(&labels.quit), true, None::<&str>)?)?;
     Ok(menu)
@@ -53,6 +55,7 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
         open: "Ouvrir Stellaria".into(),
         start: "Démarrer le thème".into(),
         stop: "Arrêter le thème".into(),
+        unblock: "Débloquer l'affichage".into(),
         quit: "Quitter".into(),
         tooltip: "Stellaria".into(),
         update: None,
@@ -69,6 +72,9 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
             }
             "stop" => {
                 std::thread::spawn(|| crate::run_helper("restore-shell"));
+            }
+            "unblock" => {
+                std::thread::spawn(|| crate::run_helper("unblock"));
             }
             "quit" => app.exit(0),
             _ => {}

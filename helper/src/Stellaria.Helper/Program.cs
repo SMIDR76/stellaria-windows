@@ -165,6 +165,7 @@ internal static class Program
                 "uninstall" => setup.Uninstall(),
                 "shutdown" => setup.Shutdown(),
                 "start" => setup.Start(),
+                "unblock" => setup.Unblock(),
                 _ => 2,
             };
         }
@@ -174,6 +175,12 @@ internal static class Program
             log.Error("setup", $"--{verb} failed.", exception);
             return 1;
         }
+    }
+
+    public static bool IsHelperRunning()
+    {
+        using var probe = SingleInstance.Acquire(InstanceName);
+        return !probe.IsOwner;
     }
 
     public static void StopRunningHelper()

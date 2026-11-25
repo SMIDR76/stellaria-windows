@@ -84,6 +84,7 @@ Installers only copy files and call the helper, so every way of installing share
 | `--start` | Runs the logon tasks now. |
 | `--shutdown` | Ends the tasks, asks the running helper to quit (then stops it), stops Zebar and the switcher and gives the screens their full work area back. |
 | `--uninstall` | `--shutdown`, then restores the taskbar and Windows colours from the saved state, removes the tasks, the old Run entries and the Stellaria start-up entries of Zebar. Works even if the helper was killed. |
+| `--unblock` | Stops Zebar and starts it again through its logon task (retried, then directly), and starts the helper or the switcher if they are missing. Widgets are not asked anything and no setting or cache is touched. Behind "Unblock the display" in the app and its tray menu. |
 | `--restore-shell` | `--shutdown`, then shows the taskbar and restores the Windows colours. |
 
 `installer/stellaria.iss` (Inno Setup) and `scripts/install.ps1` call these commands; `scripts/build-release.ps1` and

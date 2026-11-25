@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Stellaria.Helper.Desktop;
 using Stellaria.Helper.Hosting;
+using Stellaria.Helper.Interop;
 using Stellaria.Helper.Modules;
 using Microsoft.Win32;
 
@@ -11,6 +12,9 @@ internal sealed class SetupCommands(AppPaths paths, HelperState state, Log log)
     public const string SwitcherProcess = "StellariaSwitcher";
     public const string ZebarProcess = "zebar";
     public static readonly TimeSpan StopWait = TimeSpan.FromSeconds(5);
+    public static readonly TimeSpan StartWait = TimeSpan.FromSeconds(5);
+
+    private const int StartAttempts = 3;
 
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
@@ -58,6 +62,52 @@ internal sealed class SetupCommands(AppPaths paths, HelperState state, Log log)
         return 0;
     }
 
+    public int Unblock()
+    {
+        log.Info("setup", "Display unblock requested, restarting Zebar.");
+        ScheduledTasks.End(ScheduledTasks.ZebarTask);
+        if (Kill(ZebarProcess))
+        {
+            Thread.Sleep(1500);
+            ZebarWatchdog.ReleaseWorkAreas();
+        }
+
+        if (Process.GetProcessesByName(ZebarProcess).Length > 0)
+        {
+            log.Error("setup", "Zebar could not be stopped.");
+            return 4;
+        }
+
+        if (!Program.IsHelperRunning())
+        {
+            StartTask(ScheduledTasks.HelperTask);
+        }
+
+        if (Process.GetProcessesByName(SwitcherProcess).Length == 0)
+        {
+            StartTask(ScheduledTasks.SwitcherTask);
+        }
+
+        for (var attempt = 0; attempt < StartAttempts; attempt++)
+        {
+            StartTask(ScheduledTasks.ZebarTask);
+            if (WaitForProcess(ZebarProcess, StartWait))
+            {
+                log.Info("setup", "Zebar started again.");
+                return 0;
+            }
+        }
+
+        if (ZebarLocator.Find() is { } zebar && ShellExecute.Open(zebar) && WaitForProcess(ZebarProcess, StartWait))
+        {
+            log.Info("setup", "Zebar started again without its logon task.");
+            return 0;
+        }
+
+        log.Error("setup", "Zebar could not be started again.");
+        return 5;
+    }
+
     public int Shutdown()
     {
         foreach (var task in ScheduledTasks.All)
@@ -103,6 +153,39 @@ internal sealed class SetupCommands(AppPaths paths, HelperState state, Log log)
         using var run = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
         run?.DeleteValue("StellariaSwitcher", throwOnMissingValue: false);
         run?.DeleteValue("StellariaHelper", throwOnMissingValue: false);
+    }
+
+    private void StartTask(string name)
+    {
+        if (!ScheduledTasks.Exists(name))
+        {
+            return;
+        }
+
+        try
+        {
+            ScheduledTasks.Start(name);
+        }
+        catch (InvalidOperationException exception)
+        {
+            log.Warning("setup", exception.Message);
+        }
+    }
+
+    private static bool WaitForProcess(string name, TimeSpan timeout)
+    {
+        var clock = Stopwatch.StartNew();
+        while (clock.Elapsed < timeout)
+        {
+            if (Process.GetProcessesByName(name).Length > 0)
+            {
+                return true;
+            }
+
+            Thread.Sleep(250);
+        }
+
+        return false;
     }
 
     private static bool Kill(string name)
