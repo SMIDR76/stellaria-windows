@@ -94,7 +94,7 @@ and images from the app itself, `data:` and `blob:` images, the helper's loopbac
 else: no remote content, no objects, no frames, no forms and no `<base>`. The window has only the `core:default`,
 `show`, `hide`, `is-visible`, `set-focus` and `destroy` permissions. Its Rust commands check their inputs:
 
-- `helper` runs `stellaria-helper.exe` with one of five fixed verbs;
+- `helper` runs the `stellaria-helper.exe` next to the app (or the one in `%USERPROFILE%\.stellaria\bin` when there is none) with one of six fixed verbs;
 - `open_external` opens `https://` links without spaces, quotes, `^` or `&`, and the Windows apps settings page;
 - `open_folder` opens the Stellaria, widgets or logs folder only;
 - `install_zebar` runs winget for the `glzr-io.zebar` package only;

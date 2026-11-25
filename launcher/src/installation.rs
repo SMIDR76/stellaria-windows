@@ -11,7 +11,7 @@ use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot
 use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
 use winreg::RegKey;
 
-use crate::{environment, helper_path, CREATE_NO_WINDOW};
+use crate::{app_directory, environment, helper_path, CREATE_NO_WINDOW};
 
 const TASKS: [&str; 3] = ["Stellaria - Helper", "Stellaria - Zebar", "Stellaria - Selecteur Alt+Tab"];
 const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
@@ -55,7 +55,7 @@ fn winget_path() -> PathBuf {
 
 pub fn folder(target: &str) -> Option<PathBuf> {
     match target {
-        "app" => Some(environment("USERPROFILE").join(".stellaria")),
+        "app" => Some(app_directory()),
         "pack" => Some(pack_directory()),
         "logs" => Some(environment("LOCALAPPDATA").join("Stellaria").join("logs")),
         _ => None,

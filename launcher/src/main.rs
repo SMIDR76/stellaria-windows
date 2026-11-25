@@ -8,7 +8,7 @@ mod update;
 
 use std::io::{Read, Seek, SeekFrom};
 use std::os::windows::process::CommandExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde::Serialize;
@@ -18,6 +18,7 @@ use winreg::enums::HKEY_CURRENT_USER;
 use winreg::RegKey;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+const HELPER: &str = "stellaria-helper.exe";
 const HELPER_VERBS: [&str; 6] = ["start", "restore-shell", "install", "uninstall", "shutdown", "unblock"];
 const LINK_PREFIX: &str = "stellaria://";
 const SETTINGS_LINKS: [&str; 1] = ["ms-settings:appsfeatures"];
@@ -35,8 +36,28 @@ fn environment(name: &str) -> PathBuf {
     PathBuf::from(std::env::var_os(name).unwrap_or_default())
 }
 
+fn binaries(app: Option<&Path>, profile: &Path) -> PathBuf {
+    app.and_then(Path::parent)
+        .filter(|folder| folder.join(HELPER).is_file())
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| profile.join(".stellaria").join("bin"))
+}
+
+fn binaries_directory() -> PathBuf {
+    binaries(std::env::current_exe().ok().as_deref(), &environment("USERPROFILE"))
+}
+
 fn helper_path() -> PathBuf {
-    environment("USERPROFILE").join(".stellaria").join("bin").join("stellaria-helper.exe")
+    binaries_directory().join(HELPER)
+}
+
+fn app_directory() -> PathBuf {
+    let binaries = binaries_directory();
+    if binaries.file_name().is_some_and(|name| name.eq_ignore_ascii_case("bin")) {
+        binaries.parent().map(Path::to_path_buf).unwrap_or(binaries)
+    } else {
+        binaries
+    }
 }
 
 fn run_helper(verb: &str) -> Result<i32, String> {
@@ -179,4 +200,34 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("Stellaria could not start");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn folder(name: &str) -> PathBuf {
+        let path = std::env::temp_dir().join(format!("stellaria-test-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir_all(path.join("bin")).unwrap();
+        path
+    }
+
+    #[test]
+    fn the_helper_next_to_the_app_is_used_wherever_it_is_installed() {
+        let root = folder("custom");
+        let bin = root.join("bin");
+        std::fs::write(bin.join(HELPER), b"").unwrap();
+        assert_eq!(binaries(Some(&bin.join("stellaria-launcher.exe")), &root), bin);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn the_default_folder_is_used_when_no_helper_is_next_to_the_app() {
+        let root = folder("default");
+        let expected = root.join(".stellaria").join("bin");
+        assert_eq!(binaries(Some(&root.join("bin").join("stellaria-launcher.exe")), &root), expected);
+        assert_eq!(binaries(None, &root), expected);
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }
