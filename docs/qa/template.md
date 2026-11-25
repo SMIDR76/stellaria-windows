@@ -28,6 +28,8 @@ a line that cannot be tested says why.
 - [ ] Explorer restarted (`taskkill /F /IM explorer.exe` then `explorer.exe`): the Windows taskbar is hidden again.
 - [ ] The launcher opened and closed with the Windows key, Escape and a click outside, and several presses in a row:
       one window, never left on screen.
+- [ ] An administrator prompt that Windows opens minimised (a background program asking for rights): a toast, a
+      pulsing shield on every bar, and one click opens the prompt. A minimised administrator app comes back from the bar.
 - [ ] "Unblock the display" from the app and from the tray menu: the bar comes back and every setting is kept.
 - [ ] A laptop on battery, or a note saying none was available.
 - [ ] The app's language and the theme's language match after the update, in French and in English.

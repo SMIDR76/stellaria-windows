@@ -28,6 +28,16 @@ public sealed class WindowRulesTests
     }
 
     [Fact]
+    public void A_minimised_administrator_prompt_is_a_task_that_asks_for_attention()
+    {
+        var prompt = Window(title: "setup.msi is requesting your permission", process: "consent", className: WindowRules.ElevationPromptClass, style: 0x100, minimized: true);
+
+        Assert.True(WindowRules.IsTask(prompt));
+        Assert.True(WindowRules.IsElevationPrompt(prompt));
+        Assert.False(WindowRules.IsElevationPrompt(Window(minimized: true)));
+    }
+
+    [Fact]
     public void Untitled_hidden_and_cloaked_windows_are_not_tasks()
     {
         Assert.False(WindowRules.IsTask(Window(title: "")));

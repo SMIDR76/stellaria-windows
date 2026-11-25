@@ -317,6 +317,8 @@ export default {
   "Réglages du thème": "Theme settings",
   "Réinitialiser": "Reset",
   "Remplacer la barre des tâches": "Replace the taskbar",
+  "Demande d'autorisation administrateur": "Administrator permission requested",
+  "Cliquez sur le bouclier dans la barre pour y répondre.": "Click the shield in the bar to answer it.",
   "Réparations suspendues {0} min.": "Repairs paused for {0} min.",
   "Répétition": "Repeat",
   "Répétition (non prise en charge par Windows)": "Repeat (not supported by Windows)",

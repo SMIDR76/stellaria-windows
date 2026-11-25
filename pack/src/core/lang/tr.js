@@ -317,6 +317,8 @@ export default {
   "Réglages du thème": "Tema ayarları",
   "Réinitialiser": "Sıfırla",
   "Remplacer la barre des tâches": "Görev çubuğunun yerini al",
+  "Demande d'autorisation administrateur": "Yönetici izni isteniyor",
+  "Cliquez sur le bouclier dans la barre pour y répondre.": "Yanıtlamak için çubuktaki kalkana tıklayın.",
   "Réparations suspendues {0} min.": "Onarımlar {0} dk duraklatıldı.",
   "Répétition": "Yinele",
   "Répétition (non prise en charge par Windows)": "Yinele (Windows desteklemiyor)",

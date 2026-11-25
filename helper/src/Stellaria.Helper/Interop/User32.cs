@@ -18,6 +18,9 @@ internal static unsafe partial class User32
     public const int SwMaximize = 3;
     public const int SwRestore = 9;
     public const uint WmClose = 0x0010;
+    public const uint WmSysCommand = 0x0112;
+    public const nuint ScMinimize = 0xF020;
+    public const nuint ScRestore = 0xF120;
     public const uint WmQueryEndSession = 0x0011;
     public const uint WmEndSession = 0x0016;
     public const uint WmPowerBroadcast = 0x0218;

@@ -317,6 +317,8 @@ export default {
   "Réglages du thème": "テーマの設定",
   "Réinitialiser": "リセット",
   "Remplacer la barre des tâches": "タスク バーを置き換える",
+  "Demande d'autorisation administrateur": "管理者の許可が求められています",
+  "Cliquez sur le bouclier dans la barre pour y répondre.": "バーの盾アイコンをクリックして応答してください。",
   "Réparations suspendues {0} min.": "修復を {0} 分間停止しました。",
   "Répétition": "リピート",
   "Répétition (non prise en charge par Windows)": "リピート (Windows 非対応)",

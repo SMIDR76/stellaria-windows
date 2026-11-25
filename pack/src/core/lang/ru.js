@@ -317,6 +317,8 @@ export default {
   "Réglages du thème": "Настройки темы",
   "Réinitialiser": "Сбросить",
   "Remplacer la barre des tâches": "Заменить панель задач",
+  "Demande d'autorisation administrateur": "Запрос прав администратора",
+  "Cliquez sur le bouclier dans la barre pour y répondre.": "Нажмите на щит на панели, чтобы ответить.",
   "Réparations suspendues {0} min.": "Исправления приостановлены на {0} мин.",
   "Répétition": "Повтор",
   "Répétition (non prise en charge par Windows)": "Повтор (не поддерживается Windows)",

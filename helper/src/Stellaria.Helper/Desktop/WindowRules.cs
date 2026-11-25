@@ -41,6 +41,11 @@ internal static class WindowRules
         "stellaria-helper",
     };
 
+    public const string ElevationPromptClass = "$$$Secure UAP Dummy Window Class For Interim Dialog";
+
+    public static bool IsElevationPrompt(WindowFacts window) =>
+        window.Visible && string.Equals(window.ClassName, ElevationPromptClass, StringComparison.Ordinal);
+
     public static bool IsOwnProcess(string processName) => OwnProcesses.Contains(processName);
 
     public static bool IsShellWindow(string className) => ShellClasses.Contains(className);

@@ -317,6 +317,8 @@ export default {
   "Réglages du thème": "Designeinstellungen",
   "Réinitialiser": "Zurücksetzen",
   "Remplacer la barre des tâches": "Taskleiste ersetzen",
+  "Demande d'autorisation administrateur": "Administratorberechtigung angefordert",
+  "Cliquez sur le bouclier dans la barre pour y répondre.": "Klicke auf das Schild in der Leiste, um zu antworten.",
   "Réparations suspendues {0} min.": "Reparaturen für {0} min pausiert.",
   "Répétition": "Wiederholen",
   "Répétition (non prise en charge par Windows)": "Wiederholen (von Windows nicht unterstützt)",

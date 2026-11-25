@@ -317,6 +317,8 @@ export default {
   "Réglages du thème": "Configurações do tema",
   "Réinitialiser": "Redefinir",
   "Remplacer la barre des tâches": "Substituir a barra de tarefas",
+  "Demande d'autorisation administrateur": "Permissão de administrador solicitada",
+  "Cliquez sur le bouclier dans la barre pour y répondre.": "Clique no escudo na barra para responder.",
   "Réparations suspendues {0} min.": "Reparos pausados por {0} min.",
   "Répétition": "Repetir",
   "Répétition (non prise en charge par Windows)": "Repetir (não compatível com o Windows)",

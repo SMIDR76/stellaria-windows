@@ -619,19 +619,21 @@ store.watch(keys.focus, renderFocus, 300);
 function taskButton(task, icons) {
   const iconData = icons[task.icon || task.exe];
   return element('button', {
-    class: ['task', 'state-layer', task.active ? 'active' : '', task.minimized ? 'minimized' : ''].join(' ').trim(),
+    class: ['task', 'state-layer', task.active ? 'active' : '', task.elevation ? 'elevation' : task.minimized ? 'minimized' : ''].join(' ').trim(),
     title: task.title,
     onClick: () => actions.activateTask(task.id),
     onAuxClick: event => {
-      if (event.button === 1) actions.closeTask(task.id);
+      if (event.button === 1 && !task.elevation) actions.closeTask(task.id);
     },
-  }, iconData
+  }, task.elevation
+    ? icon('admin_panel_settings', { filled: true })
+    : iconData
     ? element('img', { src: `data:image/png;base64,${iconData}`, alt: '' })
     : icon('select_window'));
 }
 
 function renderTasks() {
-  const tasks = (store.get(keys.tasks, []) ?? []).filter(task => task.monitor === monitor);
+  const tasks = (store.get(keys.tasks, []) ?? []).filter(task => task.elevation || task.monitor === monitor);
   const icons = store.get(keys.taskIcons, {}) ?? {};
   nodes.tasks.hidden = tasks.length === 0;
   nodes.tasks.replaceChildren(...tasks.map(task => taskButton(task, icons)));
@@ -686,6 +688,7 @@ async function runHotkey(name, target) {
 
 function relayHelperState() {
   let locks = null;
+  let prompts = new Set();
 
   helperClient.onState('icons', icons => {
     store.set(keys.taskIcons, icons ?? {});
@@ -694,6 +697,11 @@ function relayHelperState() {
   });
   helperClient.onState('focus', publishFocus);
   helperClient.onState('tasks', tasks => {
+    const pending = (tasks?.items ?? []).filter(task => task.elevation && task.minimized);
+    if (pending.some(task => !prompts.has(task.id))) {
+      toast(t("Demande d'autorisation administrateur"), { message: t('Cliquez sur le bouclier dans la barre pour y répondre.'), icon: 'admin_panel_settings', kind: 'error', duration: 10000 });
+    }
+    prompts = new Set(pending.map(task => task.id));
     store.set(keys.tasks, tasks?.items ?? []);
     renderTasks();
   });

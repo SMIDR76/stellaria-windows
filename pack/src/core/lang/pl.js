@@ -317,6 +317,8 @@ export default {
   "Réglages du thème": "Ustawienia motywu",
   "Réinitialiser": "Resetuj",
   "Remplacer la barre des tâches": "Zastąp pasek zadań",
+  "Demande d'autorisation administrateur": "Prośba o uprawnienia administratora",
+  "Cliquez sur le bouclier dans la barre pour y répondre.": "Kliknij tarczę na pasku, aby odpowiedzieć.",
   "Réparations suspendues {0} min.": "Naprawy wstrzymane na {0} min.",
   "Répétition": "Powtarzanie",
   "Répétition (non prise en charge par Windows)": "Powtarzanie (nieobsługiwane przez Windows)",

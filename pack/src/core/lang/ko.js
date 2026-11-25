@@ -317,6 +317,8 @@ export default {
   "Réglages du thème": "테마 설정",
   "Réinitialiser": "초기화",
   "Remplacer la barre des tâches": "작업 표시줄 대체",
+  "Demande d'autorisation administrateur": "관리자 권한 요청",
+  "Cliquez sur le bouclier dans la barre pour y répondre.": "막대의 방패를 클릭하여 응답하세요.",
   "Réparations suspendues {0} min.": "복구가 {0}분 동안 일시 중지되었습니다.",
   "Répétition": "반복",
   "Répétition (non prise en charge par Windows)": "반복 (Windows에서 지원하지 않음)",

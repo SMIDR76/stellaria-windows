@@ -173,6 +173,18 @@ body {
   opacity: 0.55;
 }
 
+.task.elevation {
+  order: -1;
+  background: var(--m3-error-container);
+  color: var(--m3-on-error-container);
+  animation: elevation-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes elevation-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0 3px var(--m3-error); }
+}
+
 .active-window {
   display: flex;
   flex-direction: column;

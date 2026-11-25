@@ -66,12 +66,18 @@ internal sealed class TasksModule : IHelperModule
         var foreground = User32.GetForegroundWindow();
         if (foreground == hwnd && !User32.IsIconic(hwnd))
         {
-            return User32.ShowWindow(hwnd, User32.SwMinimize);
+            User32.ShowWindow(hwnd, User32.SwMinimize);
+            return User32.IsIconic(hwnd) || User32.PostMessage(hwnd, User32.WmSysCommand, User32.ScMinimize, 0);
         }
 
         if (User32.IsIconic(hwnd))
         {
             User32.ShowWindow(hwnd, User32.SwRestore);
+            if (User32.IsIconic(hwnd))
+            {
+                User32.SetForegroundWindow(hwnd);
+                return User32.PostMessage(hwnd, User32.WmSysCommand, User32.ScRestore, 0);
+            }
         }
 
         if (User32.SetForegroundWindow(hwnd) && User32.GetForegroundWindow() == hwnd)
@@ -135,6 +141,7 @@ internal sealed class TasksModule : IHelperModule
                 ["monitor"] = DesktopReader.MonitorOf(hwnd),
                 ["minimized"] = factsByWindow[hwnd].Minimized,
                 ["active"] = hwnd == foreground,
+                ["elevation"] = WindowRules.IsElevationPrompt(factsByWindow[hwnd]),
             };
             items.Add(item);
         }

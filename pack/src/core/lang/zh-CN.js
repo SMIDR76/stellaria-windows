@@ -317,6 +317,8 @@ export default {
   "Réglages du thème": "主题设置",
   "Réinitialiser": "重置",
   "Remplacer la barre des tâches": "替换任务栏",
+  "Demande d'autorisation administrateur": "请求管理员权限",
+  "Cliquez sur le bouclier dans la barre pour y répondre.": "点击栏中的盾牌图标进行响应。",
   "Réparations suspendues {0} min.": "修复已暂停 {0} 分钟。",
   "Répétition": "循环播放",
   "Répétition (non prise en charge par Windows)": "循环播放（Windows 不支持）",
