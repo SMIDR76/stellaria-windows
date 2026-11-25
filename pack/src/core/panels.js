@@ -210,14 +210,23 @@ const popupPlacements = {
   settings: { anchor: 'center', offsetX: '19px', offsetY: '0px', width: '1060px', height: '780px' },
 };
 
+const residentTimeout = 1500;
+const requestLifetime = 5000;
+const spawnShowWindow = 8000;
+const spawnGuard = 20000;
+const focusGrace = 1000;
+const focusTimeout = 2500;
+const popupStarts = new Map();
+
 async function askResident(name, monitor) {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   store.set(keys.popupRequest(name), { id, monitor: monitor ?? 'primary', at: Date.now() });
-  for (let waited = 0; waited < 400; waited += 25) {
+  const deadline = Date.now() + residentTimeout;
+  while (Date.now() < deadline) {
     await new Promise(resolve => setTimeout(resolve, 25));
     if (store.get(keys.popupAck(name)) === id) return true;
   }
-  return false;
+  return store.get(keys.popupAck(name)) === id;
 }
 
 async function placePopup(name, monitorName) {
@@ -240,8 +249,16 @@ async function placePopup(name, monitorName) {
   await tauriInvoke('plugin:window|set_position', { value: { Physical: { x: Math.round(left), y: Math.round(top) } } });
 }
 
-async function startPopup(name, monitor) {
+function startPopup(name, monitor) {
+  if (!popupStarts.has(name)) {
+    popupStarts.set(name, launchPopup(name, monitor).finally(() => popupStarts.delete(name)));
+  }
+  return popupStarts.get(name);
+}
+
+async function launchPopup(name, monitor) {
   if (await askResident(name, monitor)) return;
+  if (Date.now() - (store.get(keys.popupSpawn(name), null)?.at ?? 0) < spawnGuard) return;
   store.set(keys.popupSpawn(name), { monitor: monitor ?? 'primary', at: Date.now() });
   if (!monitor) {
     await zebar.startWidgetPreset(name, 'default');
@@ -264,9 +281,25 @@ export function isPopupOpen(name) {
   return store.get(keys.popupState(name), false) === true;
 }
 
+export function dismissPopup(name) {
+  store.set(keys.popupDismiss(name), Date.now());
+  store.set(keys.popupState(name), false);
+}
+
+export async function toggleLauncher(monitor) {
+  if (popupStarts.has('launcher')) return;
+  if (isPopupOpen('launcher')) {
+    dismissPopup('launcher');
+    return;
+  }
+  if (Date.now() - store.get(keys.popupClosed('launcher'), 0) < 400) return;
+  await openLauncher('', monitor);
+}
+
 export async function togglePopup(name, monitor) {
+  if (popupStarts.has(name)) return;
   if (isPopupOpen(name)) {
-    store.set(keys.popupDismiss(name), Date.now());
+    dismissPopup(name);
     return;
   }
   if (Date.now() - store.get(keys.popupClosed(name), 0) < 400) return;
@@ -277,39 +310,54 @@ export function setupPopup(name, { panel, onOpen } = {}) {
   const widget = zebar.currentWidget();
   const window_ = widget.tauriWindow;
   const loadedAt = Date.now();
+  const instance = `${loadedAt}-${Math.random().toString(36).slice(2, 10)}`;
   const spawn = store.get(keys.popupSpawn(name), null);
-  const transient = Boolean(spawn && loadedAt - spawn.at < 8000);
-  if (transient) store.set(keys.popupSpawn(name), null);
+  const spawned = Boolean(spawn && loadedAt - spawn.at < spawnShowWindow);
+  if (spawn) store.set(keys.popupSpawn(name), null);
   let monitorName = null;
   let open = false;
+  let retired = false;
   let openedAt = 0;
   let hideTimer = 0;
+  let focusTimer = 0;
+  let unfocused = 0;
 
   const located = currentMonitorName().then(monitor => {
     monitorName = monitor;
   });
 
-  const show = async () => {
-    clearTimeout(hideTimer);
-    openedAt = Date.now();
-    if (open) {
-      onOpen?.();
-      return;
+  const conceal = async () => {
+    for (let attempt = 0; attempt < 5 && !open; attempt += 1) {
+      await window_.hide().catch(() => {});
+      const visible = await window_.isVisible().catch(() => false);
+      if (!visible) return;
+      await new Promise(resolve => setTimeout(resolve, 300));
     }
-    open = true;
-    store.set(keys.popupState(name), true);
-    document.body.classList.remove('closing');
-    await window_.show().catch(() => {});
-    await window_.setFocus().catch(() => {});
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      document.body.classList.add('open');
-      onOpen?.();
-    }));
+  };
+
+  const ownsPopup = () => (store.get(keys.popupOwner(name), null)?.id ?? instance) === instance;
+
+  const retire = () => {
+    if (retired) return;
+    retired = true;
+    open = false;
+    clearTimeout(hideTimer);
+    clearInterval(focusTimer);
+    conceal();
+    Promise.resolve(widget.close()).catch(error => console.error(`[stellaria] ${name}`, error));
+  };
+
+  const checkOwner = () => {
+    if (ownsPopup()) return;
+    setTimeout(() => {
+      if (!ownsPopup()) retire();
+    }, 250);
   };
 
   const close = () => {
-    if (!open) return;
+    if (!open || retired) return;
     open = false;
+    clearInterval(focusTimer);
     store.set(keys.popupState(name), false);
     store.set(keys.popupClosed(name), Date.now());
     document.body.classList.remove('open');
@@ -318,53 +366,106 @@ export function setupPopup(name, { panel, onOpen } = {}) {
     hideTimer = setTimeout(() => {
       if (open) return;
       document.body.classList.remove('closing');
-      if (transient) widget.close();
-      else window_.hide().catch(() => {});
+      conceal();
     }, 380);
   };
 
+  const watchFocus = () => {
+    clearInterval(focusTimer);
+    unfocused = 0;
+    focusTimer = setInterval(async () => {
+      const focused = await window_.isFocused().catch(() => null);
+      if (!open || focused === null) return;
+      unfocused = focused ? 0 : unfocused + 1;
+      if (unfocused < 2) return;
+      if (Date.now() - openedAt < focusTimeout) window_.setFocus().catch(() => {});
+      else close();
+    }, 500);
+  };
+
+  const show = async () => {
+    if (retired) return;
+    clearTimeout(hideTimer);
+    openedAt = Date.now();
+    if (open) {
+      window_.setFocus().catch(() => {});
+      onOpen?.();
+      return;
+    }
+    open = true;
+    store.set(keys.popupState(name), true);
+    document.body.classList.remove('closing');
+    watchFocus();
+    await window_.show().catch(() => {});
+    if (!open) {
+      conceal();
+      return;
+    }
+    await window_.setFocus().catch(() => {});
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!open) return;
+      document.body.classList.add('open');
+      onOpen?.();
+    }));
+  };
+
+  store.set(keys.popupOwner(name), { id: instance, at: loadedAt });
+  store.watch(keys.popupOwner(name), checkOwner, 150);
+  setTimeout(checkOwner, 1000);
+
   let placedOn = null;
   store.watch(keys.popupRequest(name), async request => {
-    if (transient || !request || request.at <= loadedAt) return;
-    await located;
+    if (retired || !request || request.at <= loadedAt || Date.now() - request.at > requestLifetime) return;
+    if (!ownsPopup()) {
+      checkOwner();
+      return;
+    }
     store.set(keys.popupAck(name), request.id);
-    const target = request.monitor === 'primary' ? monitorName : request.monitor;
+    await located;
+    const target = request.monitor === 'primary' ? (await primaryMonitorName().catch(() => '')) || monitorName : request.monitor;
     if (target !== placedOn) {
       await placePopup(name, target).catch(error => console.error(`[stellaria] Placement de ${name}`, error));
       placedOn = target;
     }
+    if (store.get(keys.popupDismiss(name), 0) > request.at) return;
     show();
   }, 150);
   located.then(() => { placedOn = monitorName; });
 
   store.watch(keys.popupDismiss(name), value => {
-    if (value > openedAt) close();
+    if (value < openedAt) return;
+    if (open) close();
+    else conceal();
   }, 150);
 
   window_.onFocusChanged(({ payload: focused }) => {
     if (focused || !open) return;
-    if (Date.now() - openedAt < 1000) {
+    if (Date.now() - openedAt < focusGrace) {
       window_.setFocus().catch(() => {});
       return;
     }
     close();
   });
 
+  const dismissHere = () => {
+    if (open) close();
+    else if (!document.body.classList.contains('closing')) conceal();
+  };
+
   window.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && open) {
-      event.preventDefault();
-      close();
-    }
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    dismissHere();
   });
 
   document.addEventListener('mousedown', event => {
-    if (open && panel && !panel.contains(event.target)) close();
+    if (panel && !panel.contains(event.target)) dismissHere();
   });
 
-  if (transient) document.fonts.ready.then(show);
+  if (spawned) document.fonts.ready.then(show);
   else {
     store.set(keys.popupState(name), false);
-    window_.hide().catch(() => {});
+    conceal();
   }
 
   return { close, show };

@@ -37,6 +37,7 @@ import {
   toast,
   toggleDashboard,
   toggleDrawer,
+  toggleLauncher,
   togglePopup,
   windowsPalette,
   zebar,
@@ -670,7 +671,7 @@ async function runHotkey(name, target) {
   target ||= await monitorAtCursor();
   const actions = {
     wallpapers: () => openLauncher(t('>fond '), target),
-    launcher: () => openLauncher('', target),
+    launcher: () => toggleLauncher(target),
     clipboard: () => openLauncher('>clip ', target),
     emoji: () => openLauncher('>emoji ', target),
     shortcuts: () => openLauncher(t('>raccourcis '), target),
