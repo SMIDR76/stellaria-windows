@@ -869,6 +869,14 @@ function undoPreset() {
 }
 
 if (await isPrimaryMonitor()) {
+  const startVisualiser = () => {
+    if (!getOption('visualiser', false) || getOption('gameMode', false)) return;
+    if (Date.now() - store.get(keys.visualiserAlive, 0) < 6000) return;
+    store.set(keys.visualiserAlive, Date.now());
+    zebar.startWidgetPreset('visualiser', 'default').catch(error => console.error('[stellaria] Visualiseur', error));
+  };
+  option('visualiser', false, startVisualiser);
+  option('gameMode', false, startVisualiser);
   batteryWatch.primary = true;
   helperClient.onEvent('theme.preset', applyPreset);
   helperClient.onEvent('theme.undo', undoPreset);

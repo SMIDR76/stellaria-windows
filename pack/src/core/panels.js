@@ -217,6 +217,7 @@ const spawnGuard = 20000;
 const focusGrace = 1000;
 const focusTimeout = 2500;
 const popupStarts = new Map();
+const onDemandPopups = new Set(['session', 'settings']);
 
 async function askResident(name, monitor) {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -257,7 +258,7 @@ function startPopup(name, monitor) {
 }
 
 async function launchPopup(name, monitor) {
-  if (await askResident(name, monitor)) return;
+  if (!onDemandPopups.has(name) && await askResident(name, monitor)) return;
   if (Date.now() - (store.get(keys.popupSpawn(name), null)?.at ?? 0) < spawnGuard) return;
   store.set(keys.popupSpawn(name), { monitor: monitor ?? 'primary', at: Date.now() });
   if (!monitor) {
@@ -313,6 +314,7 @@ export function setupPopup(name, { panel, onOpen } = {}) {
   const instance = `${loadedAt}-${Math.random().toString(36).slice(2, 10)}`;
   const spawn = store.get(keys.popupSpawn(name), null);
   const spawned = Boolean(spawn && loadedAt - spawn.at < spawnShowWindow);
+  const onDemand = onDemandPopups.has(name);
   if (spawn) store.set(keys.popupSpawn(name), null);
   let monitorName = null;
   let open = false;
@@ -366,7 +368,8 @@ export function setupPopup(name, { panel, onOpen } = {}) {
     hideTimer = setTimeout(() => {
       if (open) return;
       document.body.classList.remove('closing');
-      conceal();
+      if (onDemand) retire();
+      else conceal();
     }, 380);
   };
 
@@ -374,8 +377,8 @@ export function setupPopup(name, { panel, onOpen } = {}) {
     clearInterval(focusTimer);
     unfocused = 0;
     focusTimer = setInterval(async () => {
-      const focused = await window_.isFocused().catch(() => null);
-      if (!open || focused === null) return;
+      const focused = (await window_.isFocused().catch(() => true)) && document.hasFocus();
+      if (!open) return;
       unfocused = focused ? 0 : unfocused + 1;
       if (unfocused < 2) return;
       if (Date.now() - openedAt < focusTimeout) window_.setFocus().catch(() => {});
@@ -463,6 +466,7 @@ export function setupPopup(name, { panel, onOpen } = {}) {
   });
 
   if (spawned) document.fonts.ready.then(show);
+  else if (onDemand) retire();
   else {
     store.set(keys.popupState(name), false);
     conceal();

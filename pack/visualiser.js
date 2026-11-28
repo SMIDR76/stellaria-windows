@@ -1,4 +1,25 @@
-import { getOption, helperClient, hideOnFullscreen, initTheme, option, zebar } from './common.js';
+import { getOption, helperClient, hideOnFullscreen, initTheme, keys, option, store, zebar } from './common.js';
+
+const wanted = () => Boolean(getOption('visualiser', false)) && !getOption('gameMode', false);
+const instance = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+let closing = false;
+
+function leave() {
+  if (closing) return;
+  closing = true;
+  helperClient.request('visualiser.listen', { active: false }).catch(() => {});
+  Promise.resolve(zebar.currentWidget().close()).catch(() => {});
+}
+
+if (!wanted()) leave();
+store.set(keys.visualiserOwner, instance);
+store.watch(keys.visualiserOwner, owner => {
+  if (owner && owner !== instance) leave();
+}, 500);
+setInterval(() => {
+  if (!closing) store.set(keys.visualiserAlive, Date.now());
+}, 2000);
+store.set(keys.visualiserAlive, Date.now());
 
 initTheme();
 hideOnFullscreen();
@@ -79,6 +100,7 @@ option('visualiser', false, value => {
     target = [];
     shown = [];
     schedule();
+    leave();
   }
 });
 
@@ -92,7 +114,7 @@ option('gameMode', false, () => {
       listen(true);
       leaseTimer = setInterval(() => listen(true), 4000);
     } else {
-      listen(false);
+      leave();
     }
   }
 });

@@ -165,7 +165,7 @@ internal sealed class HotkeysModule : IHelperModule
             var focused = await _context.Loop.InvokeAsync(() =>
             {
                 var window = User32.FindWindow(null, title);
-                return window != 0 && (User32.GetForegroundWindow() == window || User32.SetForegroundWindow(window));
+                return window != 0 && User32.IsWindowVisible(window) && (User32.GetForegroundWindow() == window || User32.SetForegroundWindow(window));
             }).ConfigureAwait(false);
             if (focused)
             {

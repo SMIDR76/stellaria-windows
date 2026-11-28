@@ -52,14 +52,6 @@
     "preset": "default"
   },
   {
-    "widget": "session",
-    "preset": "default"
-  },
-  {
-    "widget": "settings",
-    "preset": "default"
-  },
-  {
     "widget": "island",
     "preset": "default"
   }

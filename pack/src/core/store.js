@@ -82,6 +82,8 @@ export const keys = {
   popupRequest: name => `stellaria:popup:${name}:request`,
   popupAck: name => `stellaria:popup:${name}:ack`,
   popupState: name => `stellaria:popup:${name}:state`,
+  visualiserOwner: 'stellaria:visualiser:owner',
+  visualiserAlive: 'stellaria:visualiser:alive',
   popupOwner: name => `stellaria:popup:${name}:owner`,
   popupSpawn: name => `stellaria:popup:${name}:spawn`,
 };
