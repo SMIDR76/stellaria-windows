@@ -119,7 +119,7 @@ export const store = {
       localStorage.setItem(key, JSON.stringify(value));
       window.dispatchEvent(new CustomEvent('stellaria-store', { detail: key }));
     } catch (error) {
-      console.error(`[stellaria] Impossible d'écrire ${key}`, error);
+      console.error(`[stellaria] Could not write ${key}`, error);
     }
   },
 

@@ -114,7 +114,7 @@ async function refreshWeather() {
   try {
     renderWeather(await loadWeather());
   } catch (error) {
-    console.error('[stellaria] Météo indisponible', error);
+    console.error('[stellaria] Weather unavailable', error);
   }
 }
 
@@ -572,7 +572,7 @@ function renderDesktops(desktops) {
 }
 
 function switchDesktop(index) {
-  helperClient.request('desktops.switch', { index }).catch(error => console.error('[stellaria] Bureau virtuel', error));
+  helperClient.request('desktops.switch', { index }).catch(error => console.error('[stellaria] Virtual desktop', error));
 }
 
 helperClient.onState('desktops', renderDesktops);
@@ -712,7 +712,7 @@ function relayHelperState() {
     const running = Date.now() - store.get('stellaria:idle:running', 0) < 3000;
     if (getOption('idleScreen', true) && seconds >= threshold && !running) {
       store.set('stellaria:idle:running', Date.now());
-      zebar.startWidgetPreset('idle', 'default').catch(error => console.error('[stellaria] Écran de veille', error));
+      zebar.startWidgetPreset('idle', 'default').catch(error => console.error('[stellaria] Idle screen', error));
     }
   });
   helperClient.onState('keyboard', keyboard => {
@@ -732,10 +732,10 @@ function relayHelperState() {
     store.set(keys.fullscreen, { monitors: fullscreen, covered });
   });
   helperClient.onState('wallpaper', wallpaper => {
-    applyWallpaperSample(wallpaper).catch(error => console.error('[stellaria] Fond d\'écran', error));
+    applyWallpaperSample(wallpaper).catch(error => console.error('[stellaria] Wallpaper', error));
   });
   helperClient.onEvent('hotkey', event => {
-    runHotkey(event.name, event.monitor).catch(error => console.error('[stellaria] Raccourci', error));
+    runHotkey(event.name, event.monitor).catch(error => console.error('[stellaria] Shortcut', error));
   });
   helperClient.onEvent('hotkey.unavailable', event => {
     toast(t('Raccourci indisponible'), { message: t('{0} est déjà utilisé par une autre application.', event.shortcut), icon: 'keyboard', kind: 'warning', duration: 6000 });
@@ -786,7 +786,7 @@ function syncSwitcherTheme() {
     if (payload === switcherTheme.payload && Date.now() - switcherTheme.sentAt < 5000) return;
     switcherTheme.payload = payload;
     switcherTheme.sentAt = Date.now();
-    actions.publishSwitcherTheme(theme).catch(error => console.error('[stellaria] Thème du sélecteur', error));
+    actions.publishSwitcherTheme(theme).catch(error => console.error('[stellaria] Switcher theme', error));
   }, 400);
 }
 
@@ -799,7 +799,7 @@ function syncWindowsColors() {
       if (store.get('stellaria:windows-colors:applied', false)) {
         helperClient.request('windows.restoreColors')
           .then(() => store.set('stellaria:windows-colors:applied', false))
-          .catch(error => console.error('[stellaria] Couleurs Windows', error));
+          .catch(error => console.error('[stellaria] Windows colours', error));
       }
       windowsColors.sent = '';
       return;
@@ -818,7 +818,7 @@ function syncWindowsColors() {
       .then(() => store.set('stellaria:windows-colors:applied', true))
       .catch(error => {
         windowsColors.sent = '';
-        console.error('[stellaria] Couleurs Windows', error);
+        console.error('[stellaria] Windows colours', error);
       });
   }, 700);
 }
@@ -873,7 +873,7 @@ if (await isPrimaryMonitor()) {
     if (!getOption('visualiser', false) || getOption('gameMode', false)) return;
     if (Date.now() - store.get(keys.visualiserAlive, 0) < 6000) return;
     store.set(keys.visualiserAlive, Date.now());
-    zebar.startWidgetPreset('visualiser', 'default').catch(error => console.error('[stellaria] Visualiseur', error));
+    zebar.startWidgetPreset('visualiser', 'default').catch(error => console.error('[stellaria] Visualiser', error));
   };
   option('visualiser', false, startVisualiser);
   option('gameMode', false, startVisualiser);
@@ -904,7 +904,7 @@ if (await isPrimaryMonitor()) {
       setOption('welcomed', true);
       openStellaria('home', () => {
         store.set('stellaria:settings:page', { page: 'welcome', at: Date.now() });
-        togglePopup('settings').catch(error => console.error('[stellaria] Bienvenue', error));
+        togglePopup('settings').catch(error => console.error('[stellaria] Welcome', error));
       });
     }, 4000);
   }

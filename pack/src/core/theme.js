@@ -115,7 +115,7 @@ async function ensureFonts() {
     sessionStorage.setItem(fontRetryKey, String(attempt));
     setTimeout(() => location.reload(), 1500 * attempt);
   } catch (error) {
-    console.error('[stellaria] Polices', error);
+    console.error('[stellaria] Fonts', error);
   }
 }
 

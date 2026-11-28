@@ -120,7 +120,7 @@ onShared('awake', event => {
   renderAwake(event.enabled);
   toast(t('Garder éveillé'), { message: t(event.enabled ? 'Le PC ne se mettra pas en veille' : 'Veille automatique rétablie'), icon: 'coffee' });
 });
-awake.addEventListener('click', () => actions.setKeepAwake(!awake.classList.contains('checked')).catch(error => console.error('[stellaria] Garder éveillé', error)));
+awake.addEventListener('click', () => actions.setKeepAwake(!awake.classList.contains('checked')).catch(error => console.error('[stellaria] Keep awake', error)));
 
 const capture = (symbol, label, onClick, className = '') =>
   element('button', { class: `action ${className}`.trim(), onClick }, [icon(symbol), element('span', { text: label })]);

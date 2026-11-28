@@ -119,7 +119,7 @@ const drawer = await edgeDrawer('osd', {
   panel: document.getElementById('panel'),
   side: 'right',
   autoCloseMs: 1600,
-  onOpen: () => actions.refreshBrightness().catch(error => console.error('[stellaria] Luminosité', error)),
+  onOpen: () => actions.refreshBrightness().catch(error => console.error('[stellaria] Brightness', error)),
 });
 
 onShared('brightness', event => {

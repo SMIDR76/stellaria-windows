@@ -18,7 +18,7 @@ export function onShared(type, callback) {
 }
 
 function report(method, error) {
-  console.error(`[stellaria] ${method} : ${error.message}`);
+  console.error(`[stellaria] ${method}: ${error.message}`);
   if (error.code === 'unsupported' || error.code === 'denied') toast(t('Action impossible'), { message: error.message, icon: 'block', kind: 'warning' });
 }
 

@@ -44,11 +44,11 @@ async function ensurePanel(name, monitor) {
 }
 
 function ensureInBackground(name, monitor) {
-  ensurePanel(name, monitor).catch(error => console.error(`[stellaria] Chargement de ${name}`, error));
+  ensurePanel(name, monitor).catch(error => console.error(`[stellaria] Loading ${name}`, error));
 }
 
 export function letClicksThrough() {
-  return zebar.currentWidget().tauriWindow.setIgnoreCursorEvents(true).catch(error => console.error('[stellaria] Clics traversants', error));
+  return zebar.currentWidget().tauriWindow.setIgnoreCursorEvents(true).catch(error => console.error('[stellaria] Click-through', error));
 }
 
 export function drawerKey(name, monitor) {
@@ -120,7 +120,7 @@ export async function edgeDrawer(name, { panel, side, autoCloseMs = 1600, onOpen
           hide();
         }
       } catch (error) {
-        console.error(`[stellaria] ${name} : curseur indisponible`, error);
+        console.error(`[stellaria] ${name}: cursor unavailable`, error);
       }
       await new Promise(resolve => setTimeout(resolve, 50));
     }
@@ -427,7 +427,7 @@ export function setupPopup(name, { panel, onOpen } = {}) {
     await located;
     const target = request.monitor === 'primary' ? (await primaryMonitorName().catch(() => '')) || monitorName : request.monitor;
     if (target !== placedOn) {
-      await placePopup(name, target).catch(error => console.error(`[stellaria] Placement de ${name}`, error));
+      await placePopup(name, target).catch(error => console.error(`[stellaria] Placing ${name}`, error));
       placedOn = target;
     }
     if (store.get(keys.popupDismiss(name), 0) > request.at) return;

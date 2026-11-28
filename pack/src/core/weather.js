@@ -96,7 +96,7 @@ export async function loadWeather({ force = false } = {}) {
     forecast_days: '7',
   }).toString();
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`Open-Meteo a répondu ${response.status}`);
+  if (!response.ok) throw new Error(`Open-Meteo answered ${response.status}`);
   const data = await response.json();
   const weather = {
     at: Date.now(),

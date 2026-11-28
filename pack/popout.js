@@ -425,7 +425,7 @@ function createWindowView() {
       renderDetails();
       requestedAt = Date.now();
       preview.replaceChildren(icon('hourglass_empty'));
-      actions.refreshPreview().catch(error => console.error('[stellaria] Aperçu', error));
+      actions.refreshPreview().catch(error => console.error('[stellaria] Preview', error));
     },
   };
 }
@@ -654,7 +654,7 @@ async function watchCursor() {
         break;
       }
     } catch (error) {
-      console.error('[stellaria] Position du curseur indisponible', error);
+      console.error('[stellaria] Cursor position unavailable', error);
     }
     await new Promise(resolve => setTimeout(resolve, 50));
   }

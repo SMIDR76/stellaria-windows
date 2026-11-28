@@ -328,7 +328,7 @@ async function loadSysinfo() {
     store.set(keys.sysinfo, info);
     renderSysinfo(info);
   } catch (error) {
-    console.error('[stellaria] Informations système indisponibles', error);
+    console.error('[stellaria] System information unavailable', error);
   }
 }
 
@@ -686,7 +686,7 @@ function requestCover() {
       if (media.covers.size > 30) media.covers.delete(media.covers.keys().next().value);
       renderMedia();
     } catch (error) {
-      console.error('[stellaria] Pochette indisponible', error);
+      console.error('[stellaria] Cover art unavailable', error);
       media.covers.set(title, null);
     } finally {
       media.pendingCover = null;
@@ -803,7 +803,7 @@ function requestLyrics() {
     })
     .catch(error => {
       if (error.name === 'AbortError' || lyrics.key !== key) return;
-      console.error('[stellaria] Paroles indisponibles', error);
+      console.error('[stellaria] Lyrics unavailable', error);
       showLyricsMessage(t('Paroles indisponibles (connexion)'));
       lyrics.key = null;
     });
@@ -870,7 +870,7 @@ async function refreshWeather(force = false) {
   try {
     renderWeather(await loadWeather({ force }));
   } catch (error) {
-    console.error('[stellaria] Météo indisponible', error);
+    console.error('[stellaria] Weather unavailable', error);
     $('dash-weather-label').textContent = t('Météo indisponible');
     $('weather-city').textContent = t('Météo indisponible');
   }
@@ -1055,7 +1055,7 @@ async function watchCursor() {
     } catch (error) {
       if (!session) break;
       session.failures = (session.failures ?? 0) + 1;
-      console.error('[stellaria] Position du curseur indisponible', error);
+      console.error('[stellaria] Cursor position unavailable', error);
       if (session.failures >= 20) {
         requestDashboard(monitor, false, session.trigger);
         closeDashboard();

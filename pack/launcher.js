@@ -224,7 +224,7 @@ const formatNumber = value => value.toLocaleString(settings.locale, { maximumFra
 async function runPower(action) {
   popup.close();
   await new Promise(resolve => setTimeout(resolve, 420));
-  await helperClient.request('power.run', { action }).catch(error => console.error('[stellaria] Alimentation', error));
+  await helperClient.request('power.run', { action }).catch(error => console.error('[stellaria] Power', error));
 }
 
 function actionEntries() {
@@ -379,7 +379,7 @@ function loadEmoji() {
       return emojiList;
     })
     .catch(error => {
-      console.error('[stellaria] Emojis indisponibles', error);
+      console.error('[stellaria] Emoji unavailable', error);
       emojiList = [];
     });
   return emojiRequest;
@@ -730,7 +730,7 @@ function render() {
   } else if (parsed.mode === 'clipboard') {
     if (modeChanged) {
       clipboardRequestedAt = Date.now();
-      actions.refreshClipboard().catch(error => console.error('[stellaria] Presse-papiers', error));
+      actions.refreshClipboard().catch(error => console.error('[stellaria] Clipboard', error));
     }
     entries = clipboardEntries(parsed.text);
   } else {
@@ -779,7 +779,7 @@ async function activate(index = state.selected) {
   try {
     await entry.run();
   } catch (error) {
-    console.error('[stellaria] Action du lanceur impossible', error);
+    console.error('[stellaria] Launcher action failed', error);
     nodes.emptyText.textContent = error.message;
   }
 }
@@ -794,7 +794,7 @@ async function loadApps() {
     store.set(keys.apps, { at: Date.now(), items: state.apps });
     if (state.mode === 'apps') render();
   } catch (error) {
-    console.error('[stellaria] Liste des applications indisponible', error);
+    console.error('[stellaria] App list unavailable', error);
   } finally {
     setLoading(false);
     if (state.mode === 'apps') render();

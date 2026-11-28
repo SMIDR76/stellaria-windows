@@ -95,7 +95,7 @@ export function hideOnFullscreen(onChange) {
         await window_.setAlwaysOnTop(true);
       }
     } catch (error) {
-      console.error('[stellaria] Changement de plan impossible', error);
+      console.error('[stellaria] Power plan change failed', error);
     }
   };
   sync(store.get(keys.fullscreen));

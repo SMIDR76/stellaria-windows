@@ -28,7 +28,7 @@ async function control(action) {
   try {
     await helperClient.request('media.control', { action });
   } catch (error) {
-    console.error('[stellaria] Contrôle média', error);
+    console.error('[stellaria] Media control', error);
   }
   setTimeout(refreshMedia, 250);
 }
