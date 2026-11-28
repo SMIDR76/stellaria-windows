@@ -913,7 +913,7 @@ if (await isPrimaryMonitor()) {
   option('wallpaperDirectory', '', directory => configure('wallpapers.directory', directory || null));
   option('frameBorder', 10, value => configure('frame.border', Number.isInteger(value) ? value : 10));
   const appOptions = {
-    frameBorder: 10, frameRounding: 25, activeWindow: true, doNotDisturb: false, clockSeconds: false, tintIcons: true,
+    frame: true, frameBorder: 10, frameRounding: 25, activeWindow: true, doNotDisturb: false, clockSeconds: false, tintIcons: true,
     trayCollapse: true, island: true, desktopClock: true, hotCorner: true, toasts: true, systemToasts: true,
     idleScreen: true, gameMode: false, language: 'auto', hideTaskbar: true, smartScheme: true, windowsColors: false,
     windowsTitleBars: false, hoverDashboard: true, hoverOsd: true, hoverUtilities: true, hoverPopouts: true, osdOnVolume: true,

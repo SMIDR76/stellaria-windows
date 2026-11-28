@@ -14,6 +14,7 @@ internal sealed partial class ThemeModule : IHelperModule
 
     private static readonly Dictionary<string, (int Minimum, int Maximum)?> s_settable = new(StringComparer.Ordinal)
     {
+        ["frame"] = null,
         ["frameBorder"] = (4, 24),
         ["frameRounding"] = (0, 40),
         ["activeWindow"] = null,
