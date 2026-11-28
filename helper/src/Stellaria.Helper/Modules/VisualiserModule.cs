@@ -101,7 +101,7 @@ internal sealed class VisualiserModule : IHelperModule
                     var silent = IsSilent(bars);
                     if (!silent || !wasSilent)
                     {
-                        _context.Hub.Raise("visualiser", new JsonObject { ["bars"] = new JsonArray([.. bars.Select(bar => (JsonNode?)JsonValue.Create(bar))]) });
+                        _context.Hub.Stream("visualiser", "visualiser", new JsonObject { ["bars"] = new JsonArray([.. bars.Select(bar => (JsonNode?)JsonValue.Create(bar))]) });
                     }
 
                     wasSilent = silent;

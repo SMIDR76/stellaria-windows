@@ -6,9 +6,12 @@ namespace Stellaria.Helper.Server;
 
 internal sealed class StateHub
 {
+    public static readonly TimeSpan ConnectionMemory = TimeSpan.FromMinutes(5);
+
     private readonly Lock _gate = new();
     private readonly Dictionary<string, string> _states = new(StringComparer.Ordinal);
     private readonly List<ClientSession> _sessions = [];
+    private readonly Queue<DateTimeOffset> _connections = new();
 
     public int SessionCount
     {
@@ -52,7 +55,7 @@ internal sealed class StateHub
         {
             if (session.Grant.Allows(scope))
             {
-                session.Enqueue(message);
+                session.EnqueueLatest(LatestKey(topic), message);
             }
         }
 
@@ -72,6 +75,29 @@ internal sealed class StateHub
         }
     }
 
+    public void Stream(string name, string widget, JsonNode? data)
+    {
+        var message = Messages.Event(name, data);
+        var scope = Scopes.ForEvent(name) ?? Scopes.Config;
+        foreach (var session in Sessions)
+        {
+            if (session.Widget == widget && session.Grant.Allows(scope))
+            {
+                session.EnqueueLatest($"event:{name}", message);
+            }
+        }
+    }
+
+    public int ConnectionsSince(DateTimeOffset since)
+    {
+        lock (_gate)
+        {
+            return _connections.Count(at => at >= since);
+        }
+    }
+
+    private static string LatestKey(string topic) => $"state:{topic}";
+
     public void Broadcast(string message)
     {
         foreach (var session in Sessions)
@@ -84,16 +110,23 @@ internal sealed class StateHub
 
     public void Attach(ClientSession session)
     {
-        string[] snapshot;
+        KeyValuePair<string, string>[] snapshot;
         lock (_gate)
         {
             _sessions.Add(session);
-            snapshot = [.. _states.Where(state => session.Grant.Allows(TopicScope(state.Key))).Select(state => state.Value)];
+            var now = DateTimeOffset.UtcNow;
+            _connections.Enqueue(now);
+            while (_connections.Count > 0 && now - _connections.Peek() > ConnectionMemory)
+            {
+                _connections.Dequeue();
+            }
+
+            snapshot = [.. _states.Where(state => session.Grant.Allows(TopicScope(state.Key)))];
         }
 
-        foreach (var message in snapshot)
+        foreach (var (topic, message) in snapshot)
         {
-            session.Enqueue(message);
+            session.EnqueueLatest(LatestKey(topic), message);
         }
     }
 

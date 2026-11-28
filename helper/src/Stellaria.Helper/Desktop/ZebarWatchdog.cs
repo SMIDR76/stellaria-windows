@@ -61,6 +61,42 @@ internal sealed class ZebarWatchdog(Log log, ProcessDirectory processes)
         return TryRestart(log, processes, processId, now, reason, ignoreCooldown);
     }
 
+    public static bool TryRestartProcess(Log log, ProcessDirectory processes, DateTimeOffset now, string reason)
+    {
+        var zebar = System.Diagnostics.Process.GetProcessesByName("zebar");
+        try
+        {
+            return zebar.Length > 0 && TryRestart(log, processes, (uint)zebar[0].Id, now, reason);
+        }
+        finally
+        {
+            foreach (var process in zebar)
+            {
+                process.Dispose();
+            }
+        }
+    }
+
+    public static DateTimeOffset? ZebarStartedAt()
+    {
+        var zebar = System.Diagnostics.Process.GetProcessesByName("zebar");
+        try
+        {
+            return zebar.Length == 0 ? null : new DateTimeOffset(zebar.Min(process => process.StartTime));
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+        finally
+        {
+            foreach (var process in zebar)
+            {
+                process.Dispose();
+            }
+        }
+    }
+
     public static DateTimeOffset LastRestart
     {
         get

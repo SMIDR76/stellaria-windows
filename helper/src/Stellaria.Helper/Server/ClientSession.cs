@@ -20,9 +20,12 @@ internal sealed class ClientSession : IAsyncDisposable
     private readonly RequestRouter _router;
     private readonly Log _log;
     private readonly Action<ClientSession> _authenticated;
-    private readonly Channel<string> _outbound;
+    private readonly Channel<string?> _outbound;
+    private readonly Dictionary<string, string> _latest = new(StringComparer.Ordinal);
+    private readonly Queue<string> _latestOrder = new();
     private readonly CancellationTokenSource _lifetime;
     private readonly RateLimiter _rate;
+    private volatile bool _closed;
 
     public ClientSession(
         WebSocket socket,
@@ -39,7 +42,7 @@ internal sealed class ClientSession : IAsyncDisposable
         _log = log;
         _authenticated = authenticated;
         _rate = new RateLimiter(RequestLimit, RequestWindow, time);
-        _outbound = Channel.CreateBounded<string>(new BoundedChannelOptions(OutboundCapacity)
+        _outbound = Channel.CreateBounded<string?>(new BoundedChannelOptions(OutboundCapacity)
         {
             SingleReader = true,
             FullMode = BoundedChannelFullMode.Wait,
@@ -61,12 +64,64 @@ internal sealed class ClientSession : IAsyncDisposable
 
     public bool ReportsVisible { get; private set; }
 
-    public void Enqueue(string message)
+    public void Enqueue(string? message)
     {
-        if (!_outbound.Writer.TryWrite(message))
+        if (_closed || _outbound.Writer.TryWrite(message) || _closed)
         {
-            _log.Warning("session", $"{Describe()} is not reading fast enough, closing it so it reconnects with a fresh snapshot.");
+            return;
+        }
+
+        _log.Warning("session", $"{Describe()} is not reading fast enough, closing it so it reconnects with a fresh snapshot.");
+        try
+        {
             _lifetime.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    public void EnqueueLatest(string key, string message)
+    {
+        lock (_latest)
+        {
+            if (_latest.ContainsKey(key))
+            {
+                _latest[key] = message;
+                return;
+            }
+
+            _latest[key] = message;
+            _latestOrder.Enqueue(key);
+        }
+
+        Enqueue(null);
+    }
+
+    public int PendingLatest
+    {
+        get
+        {
+            lock (_latest)
+            {
+                return _latest.Count;
+            }
+        }
+    }
+
+    private string? TakeLatest()
+    {
+        lock (_latest)
+        {
+            while (_latestOrder.TryDequeue(out var key))
+            {
+                if (_latest.Remove(key, out var message))
+                {
+                    return message;
+                }
+            }
+
+            return null;
         }
     }
 
@@ -90,6 +145,7 @@ internal sealed class ClientSession : IAsyncDisposable
         }
         finally
         {
+            _closed = true;
             _outbound.Writer.TryComplete();
             await _lifetime.CancelAsync().ConfigureAwait(false);
             await sending.ConfigureAwait(false);
@@ -98,6 +154,7 @@ internal sealed class ClientSession : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        _closed = true;
         await _lifetime.CancelAsync().ConfigureAwait(false);
         await CloseAsync(WebSocketCloseStatus.NormalClosure, "closing").ConfigureAwait(false);
         _socket.Dispose();
@@ -228,8 +285,13 @@ internal sealed class ClientSession : IAsyncDisposable
     {
         try
         {
-            await foreach (var message in _outbound.Reader.ReadAllAsync(token).ConfigureAwait(false))
+            await foreach (var queued in _outbound.Reader.ReadAllAsync(token).ConfigureAwait(false))
             {
+                if ((queued ?? TakeLatest()) is not { } message)
+                {
+                    continue;
+                }
+
                 await _socket.SendAsync(Encoding.UTF8.GetBytes(message), WebSocketMessageType.Text, true, token).ConfigureAwait(false);
             }
         }

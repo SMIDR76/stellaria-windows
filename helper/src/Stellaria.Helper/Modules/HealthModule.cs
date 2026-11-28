@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Stellaria.Helper.Desktop;
+using Stellaria.Helper.Security;
 using Stellaria.Helper.Server;
 
 namespace Stellaria.Helper.Modules;
@@ -12,6 +13,7 @@ internal sealed class HealthModule : IHelperModule
     private readonly HashSet<ClientSession> _stalled = [];
     private Timer? _check;
     private ZebarWatchdog? _watchdog;
+    private readonly WidgetGuard _guard = new();
 
     public string Name => "health";
 
@@ -24,9 +26,25 @@ internal sealed class HealthModule : IHelperModule
             return Task.FromResult<JsonNode?>(null);
         });
         _watchdog = new ZebarWatchdog(context.Log, context.Desktop.Processes);
+        context.Loop.Resumed += () => _guard.Pause(context.Time.GetUtcNow() + WidgetGuard.StartupGrace);
         _check = new Timer(_ => Check(context), null, CheckInterval, CheckInterval);
         context.Shutdown.Register(() => _check.Dispose());
         return Task.CompletedTask;
+    }
+
+    private void GuardWidgets(ModuleContext context, DateTimeOffset now, IReadOnlyList<ClientSession> sessions)
+    {
+        var official = sessions.Where(session => session.IsAuthenticated && session.Pack is "" or AccessRegistry.OfficialPack).ToList();
+        var census = new WidgetCensus(official.Count, official.Count(session => session.Widget == "bar"), context.Hub.ConnectionsSince(now - TimeSpan.FromMinutes(1)));
+        if (_guard.Check(now, ZebarWatchdog.ZebarStartedAt(), census) is not { } reason)
+        {
+            return;
+        }
+
+        if (ZebarWatchdog.TryRestartProcess(context.Log, context.Desktop.Processes, now, reason))
+        {
+            _guard.Pause(now + WidgetGuard.StartupGrace);
+        }
     }
 
     public static bool IsStalled(bool authenticated, bool reportsVisible, DateTimeOffset lastHeartbeat, DateTimeOffset now) =>
@@ -37,6 +55,7 @@ internal sealed class HealthModule : IHelperModule
         var now = context.Time.GetUtcNow();
         _watchdog?.Check(now);
         var sessions = context.Hub.Sessions;
+        GuardWidgets(context, now, sessions);
         lock (_stalled)
         {
             _stalled.RemoveWhere(session => !sessions.Contains(session));
