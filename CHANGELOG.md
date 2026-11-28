@@ -3,6 +3,46 @@
 Every notable change to Stellaria. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [semantic versioning](https://semver.org/).
 
+## [1.2.1] - 2026-11-28
+
+### Fixed
+
+- A second bar no longer appears next to Stellaria's: setup now removes Zebar's own starter bar and the entries of the
+  old `caelestia` pack from Zebar's startup list. A backup of Zebar's settings is still kept.
+- The launcher, the power menu and the theme settings can no longer stack several copies or stay stuck on screen after
+  Zebar freezes, after a slow start, or when another app takes the focus right away. The Windows key closes the
+  launcher when it is open.
+- Administrator prompts that Windows opens minimised were invisible with the theme. They now show as a pulsing shield
+  on every bar, with a notification, and a click opens the prompt. Minimised administrator apps come back from the bar.
+- The app runs the helper installed next to it, so installs in another folder (older Caelestia installs) no longer use
+  a missing or outdated helper.
+- The bar no longer hangs at logon when Windows cannot tell yet which screen it is on: it retries, reloads at most
+  twice, then starts anyway.
+- The helper no longer stops when a widget disconnects while it is being sent a message.
+
+### Added
+
+- Unblock the display, in the app (Installation, Help > Troubleshooting, the command palette) and in its tray menu:
+  restarts a stuck bar and panels without touching any setting. Helper verb `--unblock`.
+- A safety net in the helper: Zebar is restarted by itself when no widget has been connected for 30 seconds, when no
+  bar has been connected for 45 seconds, or when widgets reconnect in a loop, at most once every 10 minutes and never
+  right after a start or a resume.
+- Rounded screen corners can be turned off (Customise > Desktop). On a fresh install, if nothing is clicked or typed in
+  the app for 25 seconds after the theme starts, they turn off by themselves, since some graphics drivers turn the
+  full-screen frame grey.
+- Copy a report now gives the Windows version, the screens, the logon tasks, visible Windows taskbars, other Zebar
+  widgets and desktop tools found, with the user folder replaced by `%USERPROFILE%`. It is also on the Installation
+  page.
+
+### Changed
+
+- Less memory: the audio visualiser only runs while it is on, and the power menu and the theme settings window load
+  when they open and close when they are dismissed.
+- A widget that falls behind only receives the latest state instead of every queued message, and the visualiser's
+  frames go only to the visualiser.
+- Releases: a Windows Sandbox install test (`scripts/sandbox-test.ps1`), a QA checklist template that gates every tag,
+  and tags such as `v1.3.0-beta.1` published as pre-releases that the app never offers.
+
 ## [1.2.0] - 2026-11-23
 
 ### Added

@@ -1,5 +1,144 @@
 [
   {
+    "id": "2026-11-v1-2-1",
+    "date": "2026-11-28",
+    "kind": "release",
+    "version": "1.2.1",
+    "title": {
+      "fr": "Un Stellaria plus stable",
+      "en": "A steadier Stellaria",
+      "es": "Un Stellaria más estable",
+      "de": "Ein stabileres Stellaria",
+      "pt-BR": "Um Stellaria mais estável",
+      "it": "Uno Stellaria più stabile",
+      "pl": "Stabilniejsza Stellaria",
+      "ru": "Более стабильная Stellaria",
+      "tr": "Daha kararlı bir Stellaria",
+      "zh-CN": "更稳定的 Stellaria",
+      "ja": "より安定した Stellaria",
+      "ko": "더 안정적인 Stellaria"
+    },
+    "body": {
+      "fr": "La version 1.2.1 corrige les problèmes signalés après la 1.2.0 : barre en double, lanceur bloqué, demandes administrateur invisibles et écran gris.",
+      "en": "Version 1.2.1 fixes the problems reported after 1.2.0: a second bar, a stuck launcher, invisible administrator prompts and a grey screen.",
+      "es": "La versión 1.2.1 corrige los problemas señalados tras la 1.2.0: una segunda barra, el lanzador bloqueado, las solicitudes de administrador invisibles y la pantalla gris.",
+      "de": "Version 1.2.1 behebt die nach 1.2.0 gemeldeten Probleme: eine zweite Leiste, einen hängenden Starter, unsichtbare Administratoranfragen und einen grauen Bildschirm.",
+      "pt-BR": "A versão 1.2.1 corrige os problemas relatados após a 1.2.0: uma segunda barra, o inicializador travado, pedidos de administrador invisíveis e a tela cinza.",
+      "it": "La versione 1.2.1 corregge i problemi segnalati dopo la 1.2.0: una seconda barra, il launcher bloccato, le richieste di amministratore invisibili e lo schermo grigio.",
+      "pl": "Wersja 1.2.1 naprawia problemy zgłoszone po 1.2.0: drugi pasek, zablokowany program uruchamiający, niewidoczne monity administratora i szary ekran.",
+      "ru": "Версия 1.2.1 исправляет проблемы, о которых сообщили после 1.2.0: вторую панель, зависший лаунчер, невидимые запросы администратора и серый экран.",
+      "tr": "1.2.1 sürümü 1.2.0 sonrasında bildirilen sorunları düzeltir: ikinci çubuk, takılan başlatıcı, görünmeyen yönetici istekleri ve gri ekran.",
+      "zh-CN": "1.2.1 版修复了 1.2.0 之后报告的问题：多出的第二个栏、卡住的启动器、看不见的管理员请求和灰屏。",
+      "ja": "バージョン 1.2.1 では、1.2.0 の後に報告された問題を修正しました。2 本目のバー、固まるランチャー、見えない管理者の確認、灰色の画面です。",
+      "ko": "1.2.1 버전은 1.2.0 이후 보고된 문제를 해결합니다. 두 번째 막대, 멈춘 실행기, 보이지 않는 관리자 요청, 회색 화면입니다."
+    },
+    "highlights": [
+      {
+        "icon": "view_sidebar",
+        "text": {
+          "fr": "Une seule barre",
+          "en": "One bar, not two",
+          "es": "Una sola barra",
+          "de": "Nur eine Leiste",
+          "pt-BR": "Uma só barra",
+          "it": "Una sola barra",
+          "pl": "Tylko jeden pasek",
+          "ru": "Только одна панель",
+          "tr": "Tek bir çubuk",
+          "zh-CN": "只有一个栏",
+          "ja": "バーは 1 本だけ",
+          "ko": "막대는 하나만"
+        }
+      },
+      {
+        "icon": "apps",
+        "text": {
+          "fr": "Le lanceur ne reste plus bloqué",
+          "en": "The launcher no longer gets stuck",
+          "es": "El lanzador ya no se bloquea",
+          "de": "Der Starter hängt nicht mehr",
+          "pt-BR": "O inicializador não trava mais",
+          "it": "Il launcher non resta più bloccato",
+          "pl": "Program uruchamiający już się nie zawiesza",
+          "ru": "Лаунчер больше не зависает",
+          "tr": "Başlatıcı artık takılmıyor",
+          "zh-CN": "启动器不再卡住",
+          "ja": "ランチャーが固まらなくなりました",
+          "ko": "실행기가 더 이상 멈추지 않음"
+        }
+      },
+      {
+        "icon": "admin_panel_settings",
+        "text": {
+          "fr": "Demandes administrateur visibles",
+          "en": "Administrator prompts you can see",
+          "es": "Solicitudes de administrador visibles",
+          "de": "Sichtbare Administratoranfragen",
+          "pt-BR": "Pedidos de administrador visíveis",
+          "it": "Richieste di amministratore visibili",
+          "pl": "Widoczne monity administratora",
+          "ru": "Видимые запросы администратора",
+          "tr": "Görünür yönetici istekleri",
+          "zh-CN": "可见的管理员请求",
+          "ja": "管理者の確認が見えるように",
+          "ko": "보이는 관리자 요청"
+        }
+      },
+      {
+        "icon": "restart_alt",
+        "text": {
+          "fr": "Bouton Débloquer l’affichage",
+          "en": "Unblock the display button",
+          "es": "Botón Desbloquear la pantalla",
+          "de": "Schaltfläche Anzeige entsperren",
+          "pt-BR": "Botão Desbloquear a exibição",
+          "it": "Pulsante Sblocca la visualizzazione",
+          "pl": "Przycisk Odblokuj wyświetlanie",
+          "ru": "Кнопка «Разблокировать отображение»",
+          "tr": "Görüntünün kilidini aç düğmesi",
+          "zh-CN": "“解除显示卡住”按钮",
+          "ja": "「表示の固まりを解除」ボタン",
+          "ko": "“화면 멈춤 해제” 버튼"
+        }
+      },
+      {
+        "icon": "rounded_corner",
+        "text": {
+          "fr": "Protection contre l’écran gris",
+          "en": "A grey screen safeguard",
+          "es": "Protección contra la pantalla gris",
+          "de": "Schutz vor grauem Bildschirm",
+          "pt-BR": "Proteção contra a tela cinza",
+          "it": "Protezione dallo schermo grigio",
+          "pl": "Ochrona przed szarym ekranem",
+          "ru": "Защита от серого экрана",
+          "tr": "Gri ekrana karşı koruma",
+          "zh-CN": "防止灰屏",
+          "ja": "灰色画面への対策",
+          "ko": "회색 화면 방지"
+        }
+      },
+      {
+        "icon": "memory",
+        "text": {
+          "fr": "Moins de mémoire utilisée",
+          "en": "Less memory used",
+          "es": "Menos memoria usada",
+          "de": "Weniger Speicherverbrauch",
+          "pt-BR": "Menos memória usada",
+          "it": "Meno memoria usata",
+          "pl": "Mniejsze zużycie pamięci",
+          "ru": "Меньше расход памяти",
+          "tr": "Daha az bellek kullanımı",
+          "zh-CN": "占用更少内存",
+          "ja": "メモリ使用量を削減",
+          "ko": "메모리 사용량 감소"
+        }
+      }
+    ],
+    "url": "https://github.com/SMIDR76/stellaria-windows/releases/tag/v1.2.1"
+  },
+  {
     "id": "2026-11-v1-2-0",
     "date": "2026-11-23",
     "kind": "release",
