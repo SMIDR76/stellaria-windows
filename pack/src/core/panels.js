@@ -356,7 +356,7 @@ export function setupPopup(name, { panel, onOpen } = {}) {
     }, 250);
   };
 
-  const close = () => {
+  const close = (until = null) => {
     if (!open || retired) return;
     open = false;
     clearInterval(focusTimer);
@@ -365,7 +365,9 @@ export function setupPopup(name, { panel, onOpen } = {}) {
     document.body.classList.remove('open');
     document.body.classList.add('closing');
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => {
+    hideTimer = setTimeout(async () => {
+      if (open) return;
+      await Promise.resolve(until).catch(() => {});
       if (open) return;
       document.body.classList.remove('closing');
       if (onDemand) retire();

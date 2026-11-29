@@ -18,10 +18,11 @@ const popup = setupPopup('session', {
   onOpen: () => focus(0),
 });
 
-const run = async action => {
-  popup.close();
-  await new Promise(resolve => setTimeout(resolve, 420));
-  await helperClient.request('power.run', { action }).catch(error => console.error('[stellaria] Power', error));
+const run = action => {
+  const request = new Promise(resolve => setTimeout(resolve, 420))
+    .then(() => helperClient.request('power.run', { action }))
+    .catch(error => console.error('[stellaria] Power', error));
+  popup.close(request);
 };
 
 buttons.forEach((button, index) => {
