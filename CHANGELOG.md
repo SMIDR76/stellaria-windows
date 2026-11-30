@@ -7,6 +7,8 @@ project uses [semantic versioning](https://semver.org/).
 
 ### Fixed
 
+- The theme no longer disappears about a minute after logon. Zebar 3.3.1 crashed when Windows briefly reported no default
+  audio device, so the helper now reads and sets the volume itself, and starts Zebar again if it ever stops on a crash.
 - A second bar no longer appears next to Stellaria's: setup now removes Zebar's own starter bar and the entries of the
   old `caelestia` pack from Zebar's startup list. A backup of Zebar's settings is still kept.
 - The launcher, the power menu and the theme settings can no longer stack several copies or stay stuck on screen after

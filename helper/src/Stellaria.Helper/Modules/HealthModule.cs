@@ -14,6 +14,8 @@ internal sealed class HealthModule : IHelperModule
     private Timer? _check;
     private ZebarWatchdog? _watchdog;
     private readonly WidgetGuard _guard = new();
+    private ZebarSentinel? _sentinel;
+    private DateTimeOffset _startedAt;
 
     public string Name => "health";
 
@@ -26,6 +28,8 @@ internal sealed class HealthModule : IHelperModule
             return Task.FromResult<JsonNode?>(null);
         });
         _watchdog = new ZebarWatchdog(context.Log, context.Desktop.Processes);
+        _sentinel = new ZebarSentinel(context.Log);
+        _startedAt = context.Time.GetUtcNow();
         context.Loop.Resumed += () => _guard.Pause(context.Time.GetUtcNow() + WidgetGuard.StartupGrace);
         _check = new Timer(_ => Check(context), null, CheckInterval, CheckInterval);
         context.Shutdown.Register(() => _check.Dispose());
@@ -54,6 +58,7 @@ internal sealed class HealthModule : IHelperModule
     {
         var now = context.Time.GetUtcNow();
         _watchdog?.Check(now);
+        _sentinel?.Check(now, _startedAt);
         var sessions = context.Hub.Sessions;
         GuardWidgets(context, now, sessions);
         lock (_stalled)

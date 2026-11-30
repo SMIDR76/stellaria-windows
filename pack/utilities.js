@@ -1,6 +1,7 @@
 import {
   t,
   actions,
+  audioState,
   edgeDrawer,
   element,
   getOption,
@@ -27,8 +28,6 @@ letClicksThrough();
 
 initTheme();
 
-const providers = zebar.createProviderGroup({ audio: { type: 'audio' } });
-
 function toggle(symbol, title, onClick) {
   const node = element('button', { class: 'toggle', title, onClick }, icon(symbol));
   return {
@@ -53,7 +52,7 @@ const toggles = {
     actions.setRadio('Bluetooth', !radios.Bluetooth.on).catch(error => console.error('[stellaria] Bluetooth', error));
   }),
   mic: toggle('mic', t('Micro'), () => {
-    const audio = providers.outputMap.audio;
+    const audio = audioState.current;
     const device = audio?.defaultRecordingDevice;
     if (device) audio.setMute(!device.isMuted, { deviceId: device.deviceId });
   }),
@@ -89,8 +88,8 @@ const renderAudio = output => {
   toggles.mic.set(mic && !mic.isMuted, !mic, mic ? t('Micro : {0}', t(mic.isMuted ? 'coupé' : 'actif')) : t('Aucun micro'));
   toggles.mic.node.firstChild.textContent = mic?.isMuted ? 'mic_off' : 'mic';
 };
-renderAudio(providers.outputMap);
-providers.onOutput(renderAudio);
+renderAudio({ audio: audioState.current });
+audioState.onChange(audio => renderAudio({ audio }));
 
 option('gameMode', false, enabled => toggles.game.set(enabled, false, t('Mode jeu : {0}', t(enabled ? 'activé' : 'désactivé'))));
 toggles.settings.set(false);

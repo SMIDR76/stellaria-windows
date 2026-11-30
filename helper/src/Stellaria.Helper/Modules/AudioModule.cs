@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using Stellaria.Helper.Desktop;
 using Stellaria.Helper.Interop;
@@ -9,11 +10,76 @@ namespace Stellaria.Helper.Modules;
 internal sealed class AudioModule : IHelperModule
 {
     public const int MaxEndpointIdLength = 256;
+    public static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(100);
+
+    private readonly AudioMixer _mixer = new();
+    private string _published = "";
+    private int _polling;
+    private bool _failing;
+    private Timer? _poll;
 
     public string Name => "audio";
 
+    public static JsonObject ToJson(AudioSnapshot snapshot)
+    {
+        JsonObject Describe(AudioDevice device) => new()
+        {
+            ["deviceId"] = device.Id,
+            ["name"] = device.Name,
+            ["type"] = device.Flow == AudioFlow.Playback ? "playback" : "recording",
+            ["volume"] = device.Volume,
+            ["isMuted"] = device.Muted,
+            ["isDefaultPlayback"] = device.Flow == AudioFlow.Playback && device.Id == snapshot.DefaultPlayback,
+            ["isDefaultRecording"] = device.Flow == AudioFlow.Recording && device.Id == snapshot.DefaultRecording,
+        };
+
+        var playback = new JsonArray();
+        var recording = new JsonArray();
+        var all = new JsonArray();
+        JsonObject? defaultPlayback = null;
+        JsonObject? defaultRecording = null;
+        foreach (var device in snapshot.Devices)
+        {
+            (device.Flow == AudioFlow.Playback ? playback : recording).Add((JsonNode)Describe(device));
+            all.Add((JsonNode)Describe(device));
+            if (device.Flow == AudioFlow.Playback && device.Id == snapshot.DefaultPlayback)
+            {
+                defaultPlayback = Describe(device);
+            }
+            else if (device.Flow == AudioFlow.Recording && device.Id == snapshot.DefaultRecording)
+            {
+                defaultRecording = Describe(device);
+            }
+        }
+
+        return new JsonObject
+        {
+            ["defaultPlaybackDevice"] = defaultPlayback,
+            ["defaultRecordingDevice"] = defaultRecording,
+            ["playbackDevices"] = playback,
+            ["recordingDevices"] = recording,
+            ["allDevices"] = all,
+        };
+    }
+
     public Task StartAsync(ModuleContext context)
     {
+        _poll = new Timer(_ => Poll(context), null, TimeSpan.Zero, PollInterval);
+        context.Shutdown.Register(() => _poll.Dispose());
+        context.Router.Register("audio.setVolume", async (request, _) =>
+        {
+            var volume = request.RequireInteger("volume", 0, 100);
+            var (id, flow) = Target(request);
+            await ChangeDeviceAsync(context, () => _mixer.SetVolume(id, flow, volume)).ConfigureAwait(false);
+            return null;
+        });
+        context.Router.Register("audio.setMute", async (request, _) =>
+        {
+            var muted = request.RequireBoolean("muted");
+            var (id, flow) = Target(request);
+            await ChangeDeviceAsync(context, () => _mixer.SetMute(id, flow, muted)).ConfigureAwait(false);
+            return null;
+        });
         context.Router.Register("audio.setDefault", async (request, _) =>
         {
             var id = request.RequireString("id");
@@ -92,6 +158,80 @@ internal sealed class AudioModule : IHelperModule
     {
         var id = request.RequireString("id");
         return id.Length <= MaxSessionIdLength ? id : throw new HelperException(ErrorCode.InvalidParams, "Audio session id is too long.");
+    }
+
+    private static (string? Id, AudioFlow Flow) Target(RequestContext request)
+    {
+        if (!request.Params.ContainsKey("id"))
+        {
+            return (null, AudioFlow.Playback);
+        }
+
+        var id = request.RequireString("id");
+        return id.Length <= MaxEndpointIdLength ? (id, AudioFlow.Playback) : throw new HelperException(ErrorCode.InvalidParams, "Audio device id is too long.");
+    }
+
+    private async Task ChangeDeviceAsync(ModuleContext context, Func<bool> change)
+    {
+        var changed = await context.Loop.InvokeAsync(() =>
+        {
+            try
+            {
+                return change();
+            }
+            catch (Exception exception) when (exception is COMException or InvalidCastException)
+            {
+                _mixer.Reset();
+                return false;
+            }
+        }).ConfigureAwait(false);
+        if (!changed)
+        {
+            throw new HelperException(ErrorCode.NotFound, "This audio device is not available.");
+        }
+
+        Poll(context);
+    }
+
+    private void Poll(ModuleContext context)
+    {
+        if (Interlocked.Exchange(ref _polling, 1) == 1)
+        {
+            return;
+        }
+
+        context.Loop.Post(() =>
+        {
+            try
+            {
+                var data = ToJson(_mixer.Read(context.Time.GetUtcNow()));
+                var text = data.ToJsonString();
+                if (_failing)
+                {
+                    _failing = false;
+                    context.Log.Info("audio", "Audio devices can be read again.");
+                }
+
+                if (text != _published)
+                {
+                    _published = text;
+                    context.Hub.Publish("audio", data);
+                }
+            }
+            catch (Exception exception) when (exception is COMException or InvalidCastException)
+            {
+                _mixer.Reset();
+                if (!_failing)
+                {
+                    _failing = true;
+                    context.Log.Warning("audio", "Audio devices could not be read; retrying.", exception);
+                }
+            }
+            finally
+            {
+                Volatile.Write(ref _polling, 0);
+            }
+        });
     }
 
     private static async Task ChangeSessionAsync(ModuleContext context, Func<bool> change)

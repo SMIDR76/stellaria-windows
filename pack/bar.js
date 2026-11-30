@@ -17,6 +17,7 @@ import {
   element,
   getOption,
   helperClient,
+  audioState,
   hideOnFullscreen,
   icon,
   initTheme,
@@ -153,7 +154,6 @@ option('clockSeconds', false, value => {
 });
 
 const providers = zebar.createProviderGroup({
-  audio: { type: 'audio' },
   network: { type: 'network', refreshInterval: 5000 },
   battery: { type: 'battery', refreshInterval: 10000 },
   keyboard: { type: 'keyboard', refreshInterval: 1000 },
@@ -370,18 +370,20 @@ function render(output) {
   watchSystemEvents(output);
 }
 
-render(providers.outputMap);
-providers.onOutput(render);
+const outputs = () => ({ ...providers.outputMap, audio: audioState.current });
+render(outputs());
+providers.onOutput(() => render(outputs()));
+audioState.onChange(() => render(outputs()));
 providers.onError(errors => console.error('[stellaria] providers', JSON.stringify(errors)));
 
 nodes.volume.addEventListener('click', () => {
-  const audio = providers.outputMap.audio;
+  const audio = audioState.current;
   const device = audio?.defaultPlaybackDevice;
   if (device) audio.setMute(!device.isMuted);
 });
 
 nodes.mic.addEventListener('click', () => {
-  const audio = providers.outputMap.audio;
+  const audio = audioState.current;
   const device = audio?.defaultRecordingDevice;
   if (device) audio.setMute(!device.isMuted, { deviceId: device.deviceId });
 });
@@ -470,7 +472,7 @@ nodes.volume.addEventListener('contextmenu', event => {
 
 nodes.volume.addEventListener('wheel', event => {
   event.preventDefault();
-  const audio = providers.outputMap.audio;
+  const audio = audioState.current;
   const device = audio?.defaultPlaybackDevice;
   if (!device) return;
   const step = event.deltaY < 0 ? 2 : -2;

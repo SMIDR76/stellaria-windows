@@ -26,7 +26,33 @@ function call(method, params) {
   return helperClient.request(method, params).catch(error => report(method, error));
 }
 
-const radioKinds = { WiFi: 'wifi', Bluetooth: 'bluetooth' };
+const audioListeners = new Set();
+let audioOutput = null;
+
+const audioTarget = options => (options?.deviceId ? { id: options.deviceId } : {});
+
+const audioActions = {
+  setVolume: (volume, options) => call('audio.setVolume', { volume: Math.round(Math.min(100, Math.max(0, volume))), ...audioTarget(options) }),
+  setMute: (muted, options) => call('audio.setMute', { muted: Boolean(muted), ...audioTarget(options) }),
+};
+
+helperClient.onState('audio', data => {
+  audioOutput = data ? { ...data, ...audioActions } : null;
+  for (const listener of [...audioListeners]) listener(audioOutput);
+});
+
+export const audioState = {
+  get current() {
+    return audioOutput;
+  },
+  onChange(listener) {
+    audioListeners.add(listener);
+    if (audioOutput) listener(audioOutput);
+    return () => audioListeners.delete(listener);
+  },
+};
+
+const radioKinds ={ WiFi: 'wifi', Bluetooth: 'bluetooth' };
 const radioLabels = Object.fromEntries(Object.entries(radioKinds).map(([label, kind]) => [kind, label]));
 const radioItems = items => (items ?? []).map(item => ({ ...item, kind: radioLabels[item.kind] ?? item.kind }));
 

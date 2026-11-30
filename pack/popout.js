@@ -2,6 +2,7 @@ import {
   t,
   settings,
   actions,
+  audioState,
   currentMonitorName,
   cursorPosition,
   element,
@@ -48,9 +49,10 @@ const state = {
 };
 
 const providers = zebar.createProviderGroup({
-  audio: { type: 'audio' },
   network: { type: 'network', refreshInterval: 1000 },
 });
+
+const outputs = () => ({ ...providers.outputMap, audio: audioState.current });
 
 function formatRate(bytes) {
   const units = ['o/s', 'Ko/s', 'Mo/s', 'Go/s'];
@@ -162,7 +164,7 @@ function createAudioView() {
   const value = element('span', { class: 'view-value', text: '—' });
   const headerIcon = icon('volume_up');
   const slider = createSlider((volume, delta) => {
-    const audio = providers.outputMap.audio;
+    const audio = audioState.current;
     const device = audio?.defaultPlaybackDevice;
     if (!device) return;
     const next = volume ?? Math.min(100, Math.max(0, Math.round(device.volume) + delta));
@@ -172,7 +174,7 @@ function createAudioView() {
   const mute = element('button', {
     class: 'tonal-button',
     onClick: () => {
-      const audio = providers.outputMap.audio;
+      const audio = audioState.current;
       const device = audio?.defaultPlaybackDevice;
       if (device) audio.setMute(!device.isMuted);
     },
@@ -180,7 +182,7 @@ function createAudioView() {
   const mic = element('button', {
     class: 'tonal-button',
     onClick: () => {
-      const audio = providers.outputMap.audio;
+      const audio = audioState.current;
       const device = audio?.defaultRecordingDevice;
       if (device) audio.setMute(!device.isMuted, { deviceId: device.deviceId });
     },
@@ -277,7 +279,7 @@ function createAudioView() {
           setTimeout(() => { pending[kind] = null; }, 3000);
           actions.setDefaultAudio(device.deviceId);
           toast(t(kind === 'output' ? 'Sortie audio' : 'Entrée audio'), { message: device.name, icon: kind === 'output' ? deviceSymbol(device.name) : 'mic' });
-          update(providers.outputMap);
+          update(outputs());
         },
       });
     }));
@@ -600,7 +602,7 @@ function showView(kind, instant) {
     page.style.animation = '';
     view.onShow?.();
   }
-  view.update(providers.outputMap);
+  view.update(outputs());
   layoutPanel(instant);
 }
 
@@ -660,12 +662,15 @@ async function watchCursor() {
   }
 }
 
-providers.onOutput(output => {
+const refreshOpenView = () => {
   if (state.open && state.kind) {
-    views[state.kind].update(output);
+    views[state.kind].update(outputs());
     if (state.kind === 'audio') layoutPanel();
   }
-});
+};
+
+providers.onOutput(refreshOpenView);
+audioState.onChange(refreshOpenView);
 
 hideOnFullscreen(value => {
   state.suppressed = value;

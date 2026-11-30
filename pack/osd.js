@@ -1,6 +1,7 @@
 import {
   t,
   actions,
+  audioState,
   cursorOnCurrentMonitor,
   edgeDrawer,
   element,
@@ -75,8 +76,6 @@ function createVerticalSlider(title, onChange) {
   };
 }
 
-const providers = zebar.createProviderGroup({ audio: { type: 'audio' } });
-
 const volumeSymbol = device => {
   if (!device || device.isMuted || device.volume === 0) return 'volume_off';
   if (device.volume < 34) return 'volume_mute';
@@ -85,7 +84,7 @@ const volumeSymbol = device => {
 };
 
 const volume = createVerticalSlider(t('Volume'), (value, delta) => {
-  const audio = providers.outputMap.audio;
+  const audio = audioState.current;
   const device = audio?.defaultPlaybackDevice;
   if (!device) return;
   const next = value ?? Math.min(100, Math.max(0, Math.round(device.volume) + delta));
@@ -94,7 +93,7 @@ const volume = createVerticalSlider(t('Volume'), (value, delta) => {
 });
 
 const microphone = createVerticalSlider(t('Micro'), (value, delta) => {
-  const audio = providers.outputMap.audio;
+  const audio = audioState.current;
   const device = audio?.defaultRecordingDevice;
   if (!device) return;
   const next = value ?? Math.min(100, Math.max(0, Math.round(device.volume) + delta));
@@ -131,8 +130,7 @@ onShared('brightness', event => {
 
 let previous = null;
 
-providers.onOutput(async output => {
-  const audio = output.audio;
+audioState.onChange(async audio => {
   const device = audio?.defaultPlaybackDevice;
   const mic = audio?.defaultRecordingDevice;
   volume.set(device?.isMuted ? 0 : device?.volume ?? 0, volumeSymbol(device), Boolean(device?.isMuted));

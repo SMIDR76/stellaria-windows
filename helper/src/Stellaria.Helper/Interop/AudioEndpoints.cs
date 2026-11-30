@@ -8,7 +8,7 @@ namespace Stellaria.Helper.Interop;
 internal partial interface IMMDeviceEnumerator
 {
     [PreserveSig]
-    int EnumAudioEndpoints(int dataFlow, uint stateMask, out nint devices);
+    int EnumAudioEndpoints(int dataFlow, uint stateMask, out IMMDeviceCollection devices);
 
     [PreserveSig]
     int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
@@ -25,7 +25,7 @@ internal partial interface IMMDevice
     int Activate(in Guid interfaceId, uint context, nint activationParams, out nint result);
 
     [PreserveSig]
-    int OpenPropertyStore(uint access, out nint properties);
+    int OpenPropertyStore(uint access, out IPropertyStore properties);
 
     [PreserveSig]
     int GetId(out nint id);
@@ -129,6 +129,8 @@ internal static unsafe partial class AudioEndpoints
 
         return 0;
     }
+
+    public static IMMDeviceEnumerator Enumerator() => Create<IMMDeviceEnumerator>(s_enumeratorClass, s_enumeratorInterface);
 
     private static T Create<T>(Guid classId, Guid interfaceId)
     {

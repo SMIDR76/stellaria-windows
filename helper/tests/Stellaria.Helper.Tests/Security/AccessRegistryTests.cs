@@ -98,7 +98,7 @@ public sealed class AccessRegistryTests
     {
         var methods = new[]
         {
-            "apps.launch", "apps.list", "audio.sessions", "audio.setDefault", "audio.setSessionMute", "audio.setSessionVolume", "bluetooth.devices",
+            "apps.launch", "apps.list", "audio.sessions", "audio.setDefault", "audio.setSessionMute", "audio.setSessionVolume", "audio.setMute", "audio.setVolume", "bluetooth.devices",
             "bluetooth.discover", "bluetooth.pair", "bluetooth.unpair", "capture.record", "capture.region", "clipboard.history", "clipboard.paste", "config.set",
             "desktops.switch", "display.brightness", "display.setBrightness", "folders.open", "input.paste", "keyboard.setLayout", "media.artwork",
             "media.control", "power.keepAwake", "power.run", "radios.list", "radios.set", "shell.openSettings", "shell.taskView", "system.gpu", "system.info",
