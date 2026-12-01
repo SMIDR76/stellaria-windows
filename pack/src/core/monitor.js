@@ -32,7 +32,7 @@ async function lookUpMonitor() {
     }
     await pause(1000 * (attempt + 1));
   }
-  let reloads = 0;
+  let reloads;
   try {
     reloads = Number(sessionStorage.getItem(reloadKey) ?? 0);
     sessionStorage.setItem(reloadKey, String(reloads + 1));

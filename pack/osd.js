@@ -9,7 +9,6 @@ import {
   icon,
   initTheme,
   onShared,
-  zebar,
   letClicksThrough,
 } from './common.js';
 

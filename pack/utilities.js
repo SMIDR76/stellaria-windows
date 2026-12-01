@@ -20,7 +20,6 @@ import {
   settings,
   store,
   toast,
-  zebar,
   letClicksThrough,
 } from './common.js';
 
