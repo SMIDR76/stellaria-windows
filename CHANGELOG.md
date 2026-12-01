@@ -3,7 +3,7 @@
 Every notable change to Stellaria. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [semantic versioning](https://semver.org/).
 
-## [1.2.1] - 2026-11-28
+## [1.2.1] - 2026-12-01
 
 ### Fixed
 
@@ -28,7 +28,8 @@ project uses [semantic versioning](https://semver.org/).
   restarts a stuck bar and panels without touching any setting. Helper verb `--unblock`.
 - A safety net in the helper: Zebar is restarted by itself when no widget has been connected for 30 seconds, when no
   bar has been connected for 45 seconds, or when widgets reconnect in a loop, at most once every 10 minutes and never
-  right after a start or a resume.
+  right after a start or a resume. When Zebar itself stops on a crash it is started again within seconds, at most
+  three times in 10 minutes; closing Zebar on purpose is left alone.
 - Rounded screen corners can be turned off (Customise > Desktop). On a fresh install, if nothing is clicked or typed in
   the app for 25 seconds after the theme starts, they turn off by themselves, since some graphics drivers turn the
   full-screen frame grey.
@@ -38,6 +39,8 @@ project uses [semantic versioning](https://semver.org/).
 
 ### Changed
 
+- The volume, the mute switches and the list of audio devices are read and set by the helper instead of Zebar's audio
+  provider.
 - Less memory: the audio visualiser only runs while it is on, and the power menu and the theme settings window load
   when they open and close when they are dismissed.
 - A widget that falls behind only receives the latest state instead of every queued message, and the visualiser's
