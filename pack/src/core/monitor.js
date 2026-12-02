@@ -1,5 +1,6 @@
 import * as zebar from '../../vendor/zebar.mjs';
 import { keys, store } from './store.js';
+import { sleep } from './time.js';
 
 export function widgetName() {
   const path = zebar.currentWidget().htmlPath;
@@ -13,10 +14,9 @@ let monitorRequest = null;
 const monitorTimeout = 3000;
 const monitorAttempts = 5;
 const reloadKey = 'stellaria:monitor-reloads';
-const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 function withTimeout(promise, ms) {
-  return Promise.race([promise.catch(() => null), pause(ms).then(() => null)]);
+  return Promise.race([promise.catch(() => null), sleep(ms).then(() => null)]);
 }
 
 async function lookUpMonitor() {
@@ -30,7 +30,7 @@ async function lookUpMonitor() {
       }
       return monitor;
     }
-    await pause(1000 * (attempt + 1));
+    await sleep(1000 * (attempt + 1));
   }
   let reloads;
   try {

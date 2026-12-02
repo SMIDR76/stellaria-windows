@@ -243,7 +243,7 @@ internal sealed unsafe partial class AudioMixer
         }
         finally
         {
-            PropVariantClear((nint)variant);
+            _ = PropVariantClear((nint)variant);
         }
     }
 

@@ -1,4 +1,4 @@
-import { helperClient, initTheme, setupPopup, shapeSvg } from './common.js';
+import { helperClient, initTheme, setupPopup, shapeSvg, sleep } from './common.js';
 
 initTheme();
 
@@ -19,7 +19,7 @@ const popup = setupPopup('session', {
 });
 
 const run = action => {
-  const request = new Promise(resolve => setTimeout(resolve, 420))
+  const request = sleep(420)
     .then(() => helperClient.request('power.run', { action }))
     .catch(error => console.error('[stellaria] Power', error));
   popup.close(request);

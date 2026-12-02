@@ -27,7 +27,7 @@ internal static unsafe class WindowCapture
             return null;
         }
 
-        Gdi32.SetStretchBltMode(target.Context, Halftone);
+        _ = Gdi32.SetStretchBltMode(target.Context, Halftone);
         Gdi32.SetBrushOrgEx(target.Context, 0, 0, 0);
         if (!Gdi32.StretchBlt(target.Context, 0, 0, targetWidth, targetHeight, full.Context, regionX, regionY, regionWidth, regionHeight, SourceCopy))
         {

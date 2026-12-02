@@ -40,7 +40,7 @@ internal sealed class DesktopsModule : IHelperModule
         Publish(context);
         _poll = new Timer(_ => Publish(context), null, PollInterval, PollInterval);
         context.Shutdown.Register(() => _poll.Dispose());
-        context.Router.Register("desktops.switch", async (request, _) =>
+        context.Router.Register("desktops.switch", async (request, cancellation) =>
         {
             var target = request.RequireInteger("index", 0, MaxDesktops - 1);
             var snapshot = Read();
@@ -54,7 +54,7 @@ internal sealed class DesktopsModule : IHelperModule
             for (var step = 0; step < Math.Abs(steps); step++)
             {
                 await context.Loop.InvokeAsync(() => KeyboardInput.Press(chord)).ConfigureAwait(false);
-                await Task.Delay(SwitchStepDelay).ConfigureAwait(false);
+                await Task.Delay(SwitchStepDelay, cancellation).ConfigureAwait(false);
             }
 
             Publish(context);

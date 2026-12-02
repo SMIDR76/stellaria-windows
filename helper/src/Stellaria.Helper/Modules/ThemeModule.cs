@@ -249,7 +249,7 @@ internal sealed partial class ThemeModule : IHelperModule
         return new JsonObject { ["roles"] = clean, ["transparent"] = request.RequireBoolean("transparent") };
     }
 
-    private static JsonNode Arrangement(string name, JsonNode? value, string[] allowed, bool complete)
+    private static JsonArray Arrangement(string name, JsonNode? value, string[] allowed, bool complete)
     {
         if (value is JsonArray list && list.All(entry => entry is JsonValue item && item.TryGetValue<string>(out var id) && allowed.Contains(id, StringComparer.Ordinal)))
         {
@@ -265,7 +265,7 @@ internal sealed partial class ThemeModule : IHelperModule
             : $"'{name}' must be a list of distinct entries among {string.Join(", ", allowed)}.");
     }
 
-    private static JsonNode Choice(string name, JsonNode? value, string[] allowed)
+    private static JsonValue Choice(string name, JsonNode? value, string[] allowed)
     {
         if (value is JsonValue choice && choice.TryGetValue<string>(out var text) && allowed.Contains(text, StringComparer.Ordinal))
         {

@@ -28,6 +28,7 @@ import {
   windowOrigin,
   zebar,
   letClicksThrough,
+  sleep,
 } from './common.js';
 
 letClicksThrough();
@@ -37,7 +38,7 @@ const monitor = await currentMonitorName();
 
 let isOpen = false;
 let suppressed = false;
-let session = null;
+let visit = null;
 let closeTimer = null;
 let gpuTimer = null;
 
@@ -297,14 +298,9 @@ document.getElementById('dash-media').prepend(heroOrnament('softBurst'));
 
 const logo = shapeSvg('gem');
 $('user-logo').append(logo, element('span', { class: 'logo-mark' }));
-{
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', 'M3 5.1 10.1 4.1v6.8H3zM11 4l10-1.4v8.3H11zM3 11.9h7.1v6.9L3 17.8zM11 11.9h10v8.4L11 18.9z');
-  svg.append(path);
-  $('user-logo').lastChild.append(svg);
-}
+const windowsLogo = svg('svg', { viewBox: '0 0 24 24' });
+windowsLogo.append(svg('path', { d: 'M3 5.1 10.1 4.1v6.8H3zM11 4l10-1.4v8.3H11zM3 11.9h7.1v6.9L3 17.8zM11 11.9h10v8.4L11 18.9z' }));
+$('user-logo').lastChild.append(windowsLogo);
 $('user-uptime-shape').append(shapeSvg('clamShell'));
 $('media-empty-shape').prepend(shapeSvg('clamShell'));
 $('media-ring').append(shapeSvg('cookie9'));
@@ -990,7 +986,7 @@ let holdingEscape = false;
 async function openDashboard(trigger) {
   clearTimeout(closeTimer);
   if (isOpen) {
-    session = { ...session, trigger, openedAt: Date.now(), lastInside: Date.now() };
+    visit = { ...visit, trigger, openedAt: Date.now(), lastInside: Date.now() };
     return;
   }
   isOpen = true;
@@ -1003,7 +999,7 @@ async function openDashboard(trigger) {
     letClicksThrough();
     return;
   }
-  session = { trigger, origin, openedAt: Date.now(), lastInside: Date.now(), entered: false };
+  visit = { trigger, origin, openedAt: Date.now(), lastInside: Date.now(), entered: false };
   if (trigger !== 'hover' && !holdingEscape) {
     holdingEscape = true;
     actions.holdEscape(`dashboard:${monitor}`, true);
@@ -1020,7 +1016,7 @@ function closeDashboard() {
     holdingEscape = false;
     actions.holdEscape(`dashboard:${monitor}`, false);
   }
-  session = null;
+  visit = null;
   syncGpuPolling();
   syncMediaTimers();
   document.body.classList.remove('open');
@@ -1033,42 +1029,42 @@ function closeDashboard() {
 }
 
 async function watchCursor() {
-  while (isOpen && session) {
+  while (isOpen && visit) {
     try {
       const cursor = await cursorPosition();
-      if (!isOpen || !session) break;
+      if (!isOpen || !visit) break;
       const rect = panel.getBoundingClientRect();
-      const left = session.origin.x + rect.left - layout.rounding;
-      const right = session.origin.x + rect.right + layout.rounding;
-      const bottom = session.origin.y + rect.bottom;
-      const inside = cursor.x >= left && cursor.x <= right && cursor.y <= bottom && cursor.y >= session.origin.y - 2;
+      const left = visit.origin.x + rect.left - layout.rounding;
+      const right = visit.origin.x + rect.right + layout.rounding;
+      const bottom = visit.origin.y + rect.bottom;
+      const inside = cursor.x >= left && cursor.x <= right && cursor.y <= bottom && cursor.y >= visit.origin.y - 2;
       const now = Date.now();
       if (inside) {
-        session.lastInside = now;
-        session.entered = true;
-      } else if (session.trigger === 'hover' && now - session.lastInside > 140) {
-        requestDashboard(monitor, false, session.trigger);
+        visit.lastInside = now;
+        visit.entered = true;
+      } else if (visit.trigger === 'hover' && now - visit.lastInside > 140) {
+        requestDashboard(monitor, false, visit.trigger);
         closeDashboard();
         break;
       }
-      session.failures = 0;
+      visit.failures = 0;
     } catch (error) {
-      if (!session) break;
-      session.failures = (session.failures ?? 0) + 1;
+      if (!visit) break;
+      visit.failures = (visit.failures ?? 0) + 1;
       console.error('[stellaria] Cursor position unavailable', error);
-      if (session.failures >= 20) {
-        requestDashboard(monitor, false, session.trigger);
+      if (visit.failures >= 20) {
+        requestDashboard(monitor, false, visit.trigger);
         closeDashboard();
         break;
       }
     }
-    await new Promise(resolve => setTimeout(resolve, 50));
+    await sleep(50);
   }
 }
 
 document.addEventListener('pointerdown', event => {
-  if (!isOpen || !session || session.trigger === 'hover' || panel.contains(event.target)) return;
-  requestDashboard(monitor, false, session.trigger);
+  if (!isOpen || !visit || visit.trigger === 'hover' || panel.contains(event.target)) return;
+  requestDashboard(monitor, false, visit.trigger);
   closeDashboard();
 });
 

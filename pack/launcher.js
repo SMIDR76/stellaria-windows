@@ -24,6 +24,7 @@ import {
   togglePopup,
   openStellaria,
   variants,
+  sleep,
 } from './common.js';
 
 initTheme();
@@ -223,7 +224,7 @@ const formatNumber = value => value.toLocaleString(settings.locale, { maximumFra
 
 async function runPower(action) {
   popup.close();
-  await new Promise(resolve => setTimeout(resolve, 420));
+  await sleep(420);
   await helperClient.request('power.run', { action }).catch(error => console.error('[stellaria] Power', error));
 }
 
@@ -495,8 +496,8 @@ const shortcutList = () => [
 function shortcutEntries(text) {
   const needle = normalize(text);
   return shortcutList()
-    .filter(([keys, label]) => !needle || normalize(`${keys} ${label}`).includes(needle))
-    .map(([keys, label]) => ({ icon: 'keyboard', title: keys, subtitle: label, keepOpen: true, run: () => {} }));
+    .filter(([combo, label]) => !needle || normalize(`${combo} ${label}`).includes(needle))
+    .map(([combo, label]) => ({ icon: 'keyboard', title: combo, subtitle: label, keepOpen: true, run: () => {} }));
 }
 
 function windowEntries(query) {

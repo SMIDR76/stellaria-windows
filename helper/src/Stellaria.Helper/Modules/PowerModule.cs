@@ -24,13 +24,15 @@ internal sealed partial class PowerModule : IHelperModule
         context.Router.Register("power.keepAwake", async (request, _) =>
         {
             var enabled = request.RequireBoolean("enabled");
-            await context.Loop.InvokeAsync(() =>
+            var applied = await context.Loop.InvokeAsync(() => Kernel32.SetThreadExecutionState(enabled
+                ? Kernel32.EsContinuous | Kernel32.EsSystemRequired | Kernel32.EsDisplayRequired
+                : Kernel32.EsContinuous) != 0).ConfigureAwait(false);
+            if (!applied)
             {
-                Kernel32.SetThreadExecutionState(enabled
-                    ? Kernel32.EsContinuous | Kernel32.EsSystemRequired | Kernel32.EsDisplayRequired
-                    : Kernel32.EsContinuous);
-                _keepAwake = enabled;
-            }).ConfigureAwait(false);
+                throw new HelperException(ErrorCode.Failed, "Windows refused to change the sleep setting.");
+            }
+
+            _keepAwake = enabled;
             context.Hub.Publish("power", new JsonObject { ["keepAwake"] = _keepAwake });
             return null;
         });

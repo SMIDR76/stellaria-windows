@@ -21,9 +21,13 @@ function block(name) {
 const english = block('en');
 const french = block('fr');
 const lists = source.slice(source.indexOf('const shortcutList'), source.indexOf('const pageShapes'));
-const labels = [...new Set([...lists.matchAll(/\[\s*'[^']*',\s*(?:'(?:\\.|[^'\\])*'|"[^"]*"),\s*'((?:\\.|[^'\\])*)'/g)].map(match => match[1]))];
+const labels = [
+  ...new Set([...lists.matchAll(/\[\s*'[^']*',\s*(?:'(?:\\.|[^'\\])*'|"[^"]*"),\s*'((?:\\.|[^'\\])*)'/g)].map(match => match[1])),
+];
 const files = (await readdir(path.join(ui, 'lang'))).filter(name => name.endsWith('.js'));
-const dictionaries = Object.fromEntries(await Promise.all(files.map(async name => [name.slice(0, -3), (await import(pathToFileURL(path.join(ui, 'lang', name)))).default])));
+const dictionaries = Object.fromEntries(
+  await Promise.all(files.map(async name => [name.slice(0, -3), (await import(pathToFileURL(path.join(ui, 'lang', name)))).default])),
+);
 const placeholders = value => (String(value).match(/\{\d+\}/g) ?? []).sort().join();
 
 test('French and English define the same app strings', () => {

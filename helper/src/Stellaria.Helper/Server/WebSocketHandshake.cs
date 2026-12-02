@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -87,6 +88,7 @@ internal static class WebSocketHandshake
     public static bool TokensMatch(string provided, string expected) =>
         CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(provided), Encoding.UTF8.GetBytes(expected));
 
+    [SuppressMessage("Security", "CA5350", Justification = "RFC 6455 defines the WebSocket accept key as SHA-1; it is not used for security.")]
     public static string ComputeAcceptKey(string key) =>
         Convert.ToBase64String(SHA1.HashData(Encoding.ASCII.GetBytes(key + Rfc6455Guid)));
 

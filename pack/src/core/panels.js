@@ -2,6 +2,7 @@ import * as zebar from '../../vendor/zebar.mjs';
 import { currentMonitorName, cursorPosition, hideOnFullscreen, layout, primaryMonitorName, tauriInvoke } from './monitor.js';
 import { keys, store } from './store.js';
 import { actions } from './helper.js';
+import { sleep } from './time.js';
 
 const lazyPanels = new Set(['dashboard', 'utilities', 'popout']);
 const pendingWindow = 5000;
@@ -34,7 +35,7 @@ async function ensurePanel(name, monitor) {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   store.set(panelKey(name, monitor, 'ping'), { id, at: Date.now() });
   for (let waited = 0; waited < 300; waited += 25) {
-    await new Promise(resolve => setTimeout(resolve, 25));
+    await sleep(25);
     if (store.get(panelKey(name, monitor, 'pong')) === id) return;
   }
   const key = `${name}:${monitor}`;
@@ -122,7 +123,7 @@ export async function edgeDrawer(name, { panel, side, autoCloseMs = 1600, onOpen
       } catch (error) {
         console.error(`[stellaria] ${name}: cursor unavailable`, error);
       }
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await sleep(50);
     }
   };
 
@@ -224,7 +225,7 @@ async function askResident(name, monitor) {
   store.set(keys.popupRequest(name), { id, monitor: monitor ?? 'primary', at: Date.now() });
   const deadline = Date.now() + residentTimeout;
   while (Date.now() < deadline) {
-    await new Promise(resolve => setTimeout(resolve, 25));
+    await sleep(25);
     if (store.get(keys.popupAck(name)) === id) return true;
   }
   return store.get(keys.popupAck(name)) === id;
@@ -333,7 +334,7 @@ export function setupPopup(name, { panel, onOpen } = {}) {
       await window_.hide().catch(() => {});
       const visible = await window_.isVisible().catch(() => false);
       if (!visible) return;
-      await new Promise(resolve => setTimeout(resolve, 300));
+      await sleep(300);
     }
   };
 

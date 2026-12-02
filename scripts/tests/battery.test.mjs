@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  batteryCharging,
-  batteryDuration,
-  batteryIcon,
-  batteryPercent,
-  batteryStatus,
-  batteryThresholds,
-} from '../../pack/src/core/battery.js';
+import { installBrowserEnvironment } from './browser-env.mjs';
+
+installBrowserEnvironment();
+
+const { batteryCharging, batteryDuration, batteryIcon, batteryPercent, batteryStatus, batteryThresholds } =
+  await import('../../pack/src/core/battery.js');
 
 const minutes = value => value * 60000;
 

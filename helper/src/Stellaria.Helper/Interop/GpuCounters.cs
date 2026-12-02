@@ -41,12 +41,12 @@ internal sealed unsafe partial class GpuCounters : IDisposable
 
         if (PdhAddEnglishCounter(_query, ThreeDEnginePath, 0, out _counter) != 0)
         {
-            PdhCloseQuery(_query);
+            _ = PdhCloseQuery(_query);
             _query = 0;
             return;
         }
 
-        PdhCollectQueryData(_query);
+        _ = PdhCollectQueryData(_query);
     }
 
     public bool Available => _query != 0;
@@ -100,7 +100,7 @@ internal sealed unsafe partial class GpuCounters : IDisposable
         {
             if (_query != 0)
             {
-                PdhCloseQuery(_query);
+                _ = PdhCloseQuery(_query);
                 _query = 0;
             }
         }

@@ -21,6 +21,7 @@ import {
   store,
   toast,
   letClicksThrough,
+  sleep,
 } from './common.js';
 
 letClicksThrough();
@@ -126,7 +127,7 @@ const capture = (symbol, label, onClick, className = '') =>
 document.getElementById('captures').append(
   capture('screenshot_region', t('Zone'), async () => {
     drawer.hide();
-    await new Promise(resolve => setTimeout(resolve, 250));
+    await sleep(250);
     await helperClient.request('capture.region');
   }),
   capture('screen_record', 'Enregistrer', () => {

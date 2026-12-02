@@ -88,8 +88,10 @@ function schedule() {
   if (!frame) frame = requestAnimationFrame(draw);
 }
 
-option('visualiser', false, value => {
-  enabled = Boolean(value) && !getOption('gameMode', false);
+function apply(force = false) {
+  const next = wanted();
+  if (next === enabled && !force) return;
+  enabled = next;
   document.body.classList.toggle('on', enabled);
   clearInterval(leaseTimer);
   if (enabled) {
@@ -102,22 +104,10 @@ option('visualiser', false, value => {
     schedule();
     leave();
   }
-});
+}
 
-option('gameMode', false, () => {
-  const wanted = Boolean(getOption('visualiser', false)) && !getOption('gameMode', false);
-  if (wanted !== enabled) {
-    enabled = wanted;
-    document.body.classList.toggle('on', enabled);
-    clearInterval(leaseTimer);
-    if (enabled) {
-      listen(true);
-      leaseTimer = setInterval(() => listen(true), 4000);
-    } else {
-      leave();
-    }
-  }
-});
+option('visualiser', false, () => apply(true));
+option('gameMode', false, () => apply());
 
 helperClient.onConnection(connected => {
   if (connected && enabled) listen(true);

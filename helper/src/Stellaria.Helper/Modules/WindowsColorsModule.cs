@@ -231,7 +231,7 @@ internal sealed partial class WindowsColorsModule : IHelperModule
         }
     }
 
-    private static JsonNode? DWord(RegistryKey? key, string name) =>
+    private static JsonValue? DWord(RegistryKey? key, string name) =>
         key?.GetValue(name) is int value ? JsonValue.Create(unchecked((uint)value)) : null;
 
     private static void Put(RegistryKey key, string name, JsonNode? value)

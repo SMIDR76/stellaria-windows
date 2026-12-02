@@ -92,7 +92,7 @@ internal static unsafe partial class WindowProperties
         }
         finally
         {
-            PropVariantClear(variant);
+            _ = PropVariantClear(variant);
             var release = (delegate* unmanaged[Stdcall]<nint, uint>)(*(nint**)store)[2];
             release(store);
         }

@@ -673,7 +673,7 @@ async function applyWallpaperSample(wallpaper) {
 
 async function runHotkey(name, target) {
   target ||= await monitorAtCursor();
-  const actions = {
+  const hotkeyActions = {
     wallpapers: () => openLauncher(t('>fond '), target),
     launcher: () => toggleLauncher(target),
     clipboard: () => openLauncher('>clip ', target),
@@ -685,7 +685,7 @@ async function runHotkey(name, target) {
     settings: () => openStellaria('customize', () => togglePopup('settings', target)),
     escape: () => closeKeyboardPanels(),
   };
-  await actions[name]?.();
+  await hotkeyActions[name]?.();
 }
 
 function relayHelperState() {

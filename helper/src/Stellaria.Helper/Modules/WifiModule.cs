@@ -138,7 +138,8 @@ internal sealed class WifiModule : IHelperModule
                 "Windows hides Wi-Fi networks from desktop apps without location access. Allow it in Settings, Privacy & security, Location.");
         }
 
-        return (await WiFiAdapter.FindAllAdaptersAsync()).FirstOrDefault();
+        var adapters = await WiFiAdapter.FindAllAdaptersAsync();
+        return adapters.Count > 0 ? adapters[0] : null;
     }
 
     private static async Task<WiFiAdapter> RequireAdapterAsync() =>

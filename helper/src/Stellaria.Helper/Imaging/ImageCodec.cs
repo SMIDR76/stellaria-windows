@@ -99,7 +99,7 @@ internal static class ImageCodec
         return stream;
     }
 
-    private static async Task<byte[]> ReadAllAsync(IRandomAccessStream stream)
+    private static async Task<byte[]> ReadAllAsync(InMemoryRandomAccessStream stream)
     {
         stream.Seek(0);
         var bytes = new byte[stream.Size];

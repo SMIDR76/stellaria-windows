@@ -277,7 +277,7 @@ function desktopPage() {
   slider.addEventListener('input', () => { label.textContent = `${slider.value} min`; });
   slider.addEventListener('change', () => setOption('idleMinutes', Number(slider.value)));
 
-  const state = (name, fallback, label) => heroChip(label, getOption(name, fallback) ? 'check_circle' : 'do_not_disturb_on', getOption(name, fallback) ? '' : 'off');
+  const state = (name, fallback, text) => heroChip(text, getOption(name, fallback) ? 'check_circle' : 'do_not_disturb_on', getOption(name, fallback) ? '' : 'off');
   return [
     pageHero({
       symbol: 'desktop_windows',
@@ -421,8 +421,8 @@ function welcomePage() {
       element('button', { class: 'button', onClick: async () => { await popup.close(); openLauncher(t('>fond ')); } }, [icon('photo_library'), element('span', { text: t('Choisir un fond') })]),
     ]),
     step(2, t('Raccourcis essentiels'), [
-      element('div', { class: 'welcome-keys' }, essentials.map(([keys, label]) => element('div', { class: 'welcome-key' }, [
-        keysOf(keys),
+      element('div', { class: 'welcome-keys' }, essentials.map(([combo, label]) => element('div', { class: 'welcome-key' }, [
+        keysOf(combo),
         element('span', { text: label }),
       ]))),
     ]),

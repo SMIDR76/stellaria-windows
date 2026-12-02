@@ -26,6 +26,7 @@ import {
   answerPanelPings,
   pendingRequest,
   letClicksThrough,
+  sleep,
 } from './common.js';
 
 letClicksThrough();
@@ -52,7 +53,7 @@ const providers = zebar.createProviderGroup({
   network: { type: 'network', refreshInterval: 1000 },
 });
 
-const outputs = () => ({ ...providers.outputMap, audio: audioState.current });
+const currentOutputs = () => ({ ...providers.outputMap, audio: audioState.current });
 
 function formatRate(bytes) {
   const units = ['o/s', 'Ko/s', 'Mo/s', 'Go/s'];
@@ -279,7 +280,7 @@ function createAudioView() {
           setTimeout(() => { pending[kind] = null; }, 3000);
           actions.setDefaultAudio(device.deviceId);
           toast(t(kind === 'output' ? 'Sortie audio' : 'Entrée audio'), { message: device.name, icon: kind === 'output' ? deviceSymbol(device.name) : 'mic' });
-          update(outputs());
+          update(currentOutputs());
         },
       });
     }));
@@ -602,7 +603,7 @@ function showView(kind, instant) {
     page.style.animation = '';
     view.onShow?.();
   }
-  view.update(outputs());
+  view.update(currentOutputs());
   layoutPanel(instant);
 }
 
@@ -658,13 +659,13 @@ async function watchCursor() {
     } catch (error) {
       console.error('[stellaria] Cursor position unavailable', error);
     }
-    await new Promise(resolve => setTimeout(resolve, 50));
+    await sleep(50);
   }
 }
 
 const refreshOpenView = () => {
   if (state.open && state.kind) {
-    views[state.kind].update(outputs());
+    views[state.kind].update(currentOutputs());
     if (state.kind === 'audio') layoutPanel();
   }
 };

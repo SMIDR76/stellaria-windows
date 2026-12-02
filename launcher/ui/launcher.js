@@ -455,7 +455,7 @@ function t(key, ...values) {
   return values.reduce((result, value, index) => result.replace(`{${index}}`, value), text);
 }
 
-function label(fr, en) {
+function shortcutLabel(fr, en) {
   if (state.language === 'fr') return fr;
   return loadedLanguages[state.language]?.labels?.[en] ?? en;
 }
@@ -1763,7 +1763,7 @@ async function copyText(text, message) {
 function shortcutRows(list, split = true) {
   return list.map(([frKeys, fr, en, enKeys]) => [state.language === 'fr' ? frKeys : enKeys ?? frKeys.replace('Espace', 'Space'), fr, en]).map(([keys, fr, en]) => element('div', { class: 'shortcut' }, [
     element('span', { class: 'keys' }, (split ? keys.split('+') : [keys]).map(key => element('kbd', { text: key }))),
-    element('span', { class: 'shortcut-label', text: label(fr, en) }),
+    element('span', { class: 'shortcut-label', text: shortcutLabel(fr, en) }),
   ]));
 }
 
@@ -1772,7 +1772,7 @@ function shortcutsTab() {
   const body = element('div', { class: 'help-body' });
   const paint = () => {
     const query = state.shortcutQuery.trim().toLowerCase();
-    const match = ([keys, fr, en, enKeys]) => !query || `${keys} ${enKeys ?? ''} ${fr} ${en} ${label(fr, en)}`.toLowerCase().includes(query);
+    const match = ([keys, fr, en, enKeys]) => !query || `${keys} ${enKeys ?? ''} ${fr} ${en} ${shortcutLabel(fr, en)}`.toLowerCase().includes(query);
     const globals = shortcutList.filter(match);
     const prefixes = prefixList.filter(match);
     body.replaceChildren(...[
@@ -3110,23 +3110,16 @@ const whatsNewFilm = {
   },
 };
 
+const installedVersion = () => invoke('installed').catch(() => null);
+
 async function replayWhatsNew() {
-  let installed = '';
-  try {
-    installed = await invoke('installed');
-  } catch {
-    return;
-  }
-  whatsNewFilm.open(filmFor(installed), installed);
+  const installed = await installedVersion();
+  if (installed) whatsNewFilm.open(filmFor(installed), installed);
 }
 
 async function showWhatsNew() {
-  let installed;
-  try {
-    installed = await invoke('installed');
-  } catch {
-    return;
-  }
+  const installed = await installedVersion();
+  if (!installed) return;
   const seen = stored('seen-version', '');
   store('seen-version', installed);
   if (!seen || !newer(installed, seen)) return;
@@ -3134,12 +3127,7 @@ async function showWhatsNew() {
     whatsNewFilm.open(filmFor(installed), installed);
     return;
   }
-  let notes = '';
-  try {
-    notes = await invoke('release_notes', { version: installed });
-  } catch {
-    notes = '';
-  }
+  const notes = await invoke('release_notes', { version: installed }).catch(() => '');
   nodes.dialog.replaceChildren(element('div', { class: 'dialog notes', role: 'dialog', 'aria-modal': 'true' }, [
     element('h2', { text: t('whatsNew', installed) }),
     element('div', { class: 'notes-body' }, notes.trim() ? notesNodes(notes) : [element('p', { text: t('whatsNewFallback', installed) })]),

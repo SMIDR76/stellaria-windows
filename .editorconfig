@@ -49,3 +49,11 @@ dotnet_naming_style.camel_underscore.required_prefix = _
 
 [*.md]
 trim_trailing_whitespace = false
+
+[helper/**.cs]
+dotnet_diagnostic.CA1001.severity = none
+dotnet_diagnostic.CA1822.severity = suggestion
+dotnet_diagnostic.CA1707.severity = none
+
+[helper/tests/**.cs]
+dotnet_diagnostic.CA1861.severity = none
